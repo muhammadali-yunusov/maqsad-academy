@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load extra_filters %}
+{% block title %}Diagnostik Test — Maqsad Academy{% endblock %}
+{% block nav_test %}active{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:700px">
+
+  <!-- Header -->
+  <div class="text-center mb-4">
+    <span class="section-badge"><i class="fas fa-clipboard-list me-1"></i> Diagnostik Test</span>
+    <h1 class="fw-800 mt-2" style="font-size:1.8rem">Bilim Darajangizni Aniqlang</h1>
+    <p class="text-muted small">{{ total }} ta savolga javob bering — bu 5-7 daqiqa vaqt oladi</p>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="card mb-4">
+    <div class="card-body py-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small fw-600" id="testCounter">Savol 1 / {{ total }}</span>
+        <span class="small text-muted">
+          <i class="fas fa-clock me-1"></i>~7 daqiqa
+        </span>
+      </div>
+      <div class="test-progress-bar">
+        <div class="test-progress-fill" id="testProgressFill" style="width:{% widthratio 1 total 100 %}%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Questions -->
+  <form id="diagnosticForm">
+    {% csrf_token %}
+    {% for q in questions %}
+    <div class="question-slide {% if not forloop.first %}d-none{% endif %}"
+         data-qid="{{ q.id }}">
+      <div class="card mb-3">
+        <div class="card-body p-4">
+          <!-- Subject chip -->
+          <div class="mb-3">
+            <span class="subject-chip text-white"
+                  style="background:{% if q.subject_color == 'indigo' %}#4F46E5{% elif q.subject_color == 'orange' %}#F59E0B{% else %}#10B981{% endif %}">
+              {{ q.subject_icon }} {{ q.subject_name }}
+            </span>
+          </div>
+
+          <!-- Question text -->
+          <h5 class="fw-700 mb-4" style="line-height:1.5">{{ q.text }}</h5>
+
+          <!-- Choices -->
+          <div class="choices-container">
+            {% for choice in q.choices %}
+            <div class="choice-option" onclick="selectAnswer('{{ q.id }}', '{{ choice.id }}', this)">
+              <div class="choice-letter">{{ forloop.counter|letter }}</div>
+              <span>{{ choice.text }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+    <!-- Navigation -->
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <button type="button" class="btn btn-outline-secondary rounded-pill px-4"
+              id="prevBtn" onclick="prevQ()" disabled>
+        <i class="fas fa-arrow-left me-2"></i>Orqaga
+      </button>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-primary rounded-pill px-4"
+                id="nextBtn" onclick="nextQ()">
+          Keyingi<i class="fas fa-arrow-right ms-2"></i>
+        </button>
+        <button type="button" class="btn btn-success rounded-pill px-4 d-none"
+                id="submitBtn" onclick="submitDiagnostic()">
+          <i class="fas fa-paper-plane me-2"></i>Natijani Ko'rish
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Subjects info -->
+  <div class="card mt-4">
+    <div class="card-body py-3">
+      <div class="d-flex justify-content-around text-center gap-2">
+        <div>
+          <div class="fw-700 gradient-text">📐 5</div>
+          <div class="small text-muted">Matematika</div>
+        </div>
+        <div style="border-left:1px solid #E2E8F0"></div>
+        <div>
+          <div class="fw-700 gradient-text">📜 5</div>
+          <div class="small text-muted">Tarix</div>
+        </div>
+        <div style="border-left:1px solid #E2E8F0"></div>
+        <div>
+          <div class="fw-700 gradient-text">📝 5</div>
+          <div class="small text-muted">Ona Tili</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Override widthratio for initial progress
+document.addEventListener('DOMContentLoaded', () => {
+  const fill = document.getElementById('testProgressFill');
+  if (fill) fill.style.width = (1 / {{ total }} * 100) + '%';
+});
+</script>
+{% endblock %}

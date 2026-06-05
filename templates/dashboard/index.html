@@ -1,0 +1,352 @@
+{% extends 'dashboard_base.html' %}
+{% load extra_filters %}
+{% block title %}Dashboard{% endblock %}
+{% block nav_dash %}active{% endblock %}
+{% block mob_dash %}active{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Welcome banner -->
+<div class="welcome-banner mb-4">
+  <div class="welcome-banner-content">
+    <div>
+      <p class="welcome-greeting">Xush kelibsiz qaytib,</p>
+      <h2 class="welcome-name">{{ profile.get_display_name }}</h2>
+      <p class="welcome-sub">
+        {% if not diagnostic_done %}
+          Bilim darajangizni aniqlash uchun diagnostik testni yeching.
+        {% else %}
+          Bugun ham o'qishga davom eting. Maqsadingizga yaqinlashmoqdasiz!
+        {% endif %}
+      </p>
+    </div>
+    <div class="welcome-banner-meta">
+      <div class="streak-badge">
+        <i class="fas fa-fire"></i>
+        <span>{{ stats.streak }} kun seriya</span>
+      </div>
+      {% if not diagnostic_done %}
+      <a href="{% url 'diagnostic_test' %}" class="btn btn-light btn-pill fw-700" style="color:var(--primary);font-size:.85rem;white-space:nowrap">
+        <i class="fas fa-play me-1"></i> Testni Boshlash
+      </a>
+      {% else %}
+      <a href="{% url 'learning_path' %}" class="btn btn-light btn-pill fw-700" style="color:var(--primary);font-size:.85rem;white-space:nowrap">
+        <i class="fas fa-route me-1"></i> O'quv Rejam
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Stats row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-card-border-indigo">
+      <div class="stat-card-icon" style="background:rgba(79,70,229,.08)">
+        <i class="fas fa-book-open" style="color:var(--primary)"></i>
+      </div>
+      <div class="stat-card-value">{{ stats.completed_lessons }}</div>
+      <div class="stat-card-label">Yakunlangan darslar</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-card-border-green">
+      <div class="stat-card-icon" style="background:rgba(16,185,129,.08)">
+        <i class="fas fa-check-circle" style="color:var(--success)"></i>
+      </div>
+      <div class="stat-card-value">{{ stats.quiz_pass_rate }}%</div>
+      <div class="stat-card-label">Quiz o'tkazish darajasi</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-card-border-amber">
+      <div class="stat-card-icon" style="background:rgba(245,158,11,.08)">
+        <i class="fas fa-fire" style="color:var(--warning)"></i>
+      </div>
+      <div class="stat-card-value">{{ stats.streak }}</div>
+      <div class="stat-card-label">Kun seriyasi</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-card-border-blue">
+      <div class="stat-card-icon" style="background:rgba(59,130,246,.08)">
+        <i class="fas fa-graduation-cap" style="color:var(--info)"></i>
+      </div>
+      <div class="stat-card-value">{{ stats.dtm_score }}</div>
+      <div class="stat-card-label">Taxminiy DTM ball</div>
+    </div>
+  </div>
+</div>
+
+<!-- Next step CTA -->
+{% if not diagnostic_done %}
+<div class="next-step-card mb-4">
+  <div class="next-step-icon" style="background:rgba(79,70,229,.1)">
+    <i class="fas fa-clipboard-list" style="color:var(--primary)"></i>
+  </div>
+  <div class="next-step-body">
+    <div class="next-step-label">Keyingi qadam</div>
+    <div class="next-step-title">Diagnostik testni yeching</div>
+    <div class="next-step-sub">15 ta savol — taxminiy 10 daqiqa. Zaif tomonlaringizni aniqlaymiz.</div>
+  </div>
+  <a href="{% url 'diagnostic_test' %}" class="btn btn-primary btn-pill next-step-btn">
+    <i class="fas fa-play me-1"></i> Boshlash
+  </a>
+</div>
+{% elif active_path %}
+{% with next_step=active_path.get_next_step %}
+{% if next_step %}
+<div class="next-step-card mb-4" style="border-color:rgba(16,185,129,.2);background:rgba(16,185,129,.02)">
+  <div class="next-step-icon" style="background:rgba(16,185,129,.1)">
+    <i class="fas fa-play" style="color:var(--success)"></i>
+  </div>
+  <div class="next-step-body">
+    <div class="next-step-label">Keyingi qadam — O'quv rejam</div>
+    <div class="next-step-title">{{ next_step.lesson.title }}</div>
+    <div class="next-step-sub">
+      {{ next_step.lesson.module.course.subject.name }} •
+      {{ next_step.lesson.duration }} daqiqa •
+      {{ next_step.day }}-kun
+    </div>
+  </div>
+  <a href="{% url 'lesson_detail' next_step.lesson.id %}" class="btn btn-success btn-pill next-step-btn">
+    Davom ettirish <i class="fas fa-arrow-right ms-1"></i>
+  </a>
+</div>
+{% endif %}
+{% endwith %}
+{% endif %}
+
+<div class="row g-4">
+  <!-- Left column -->
+  <div class="col-lg-8">
+
+    <!-- Weekly activity chart -->
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h6 class="fw-700 mb-0">Haftalik faollik</h6>
+            <p class="text-muted text-xs mt-1 mb-0">Oxirgi 7 kun ichida yakunlangan darslar</p>
+          </div>
+          <span class="badge badge-indigo rounded-pill text-xs">7 kun</span>
+        </div>
+        <canvas id="weeklyChart" style="height:110px;max-height:110px"></canvas>
+      </div>
+    </div>
+
+    <!-- Recommended lessons -->
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h6 class="fw-700 mb-0">Tavsiya etilgan darslar</h6>
+            <p class="text-muted text-xs mt-1 mb-0">Bilim darajangizga mos darslar</p>
+          </div>
+          <a href="{% url 'course_list' %}" class="btn btn-secondary btn-sm btn-pill">
+            Barchasi <i class="fas fa-arrow-right ms-1" style="font-size:.7rem"></i>
+          </a>
+        </div>
+        {% if recommended %}
+        <div class="d-flex flex-column gap-2">
+          {% for lesson in recommended %}
+          <a href="{% url 'lesson_detail' lesson.id %}" class="rec-lesson-item text-decoration-none">
+            <div class="rec-lesson-icon" style="background:linear-gradient(135deg,{% if lesson.module.course.subject.color == 'indigo' %}#4F46E5,#6366F1{% elif lesson.module.course.subject.color == 'orange' %}#F59E0B,#EF4444{% else %}#10B981,#059669{% endif %})">
+              {{ lesson.module.course.subject.icon }}
+            </div>
+            <div class="rec-lesson-body">
+              <div class="fw-600 text-sm">{{ lesson.title }}</div>
+              <div class="text-xs text-muted mt-1">
+                {{ lesson.module.course.subject.name }}
+                <span class="mx-1 opacity-50">•</span>
+                {{ lesson.module.title }}
+                <span class="mx-1 opacity-50">•</span>
+                <i class="fas fa-clock me-1"></i>{{ lesson.duration }} min
+              </div>
+            </div>
+            <div class="rec-lesson-play">
+              <i class="fas fa-play"></i>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding:30px">
+          <span class="empty-state-icon">🎉</span>
+          <h3>Barcha darslar yakunlandi!</h3>
+          <p class="text-muted text-sm">Ajoyib natija!</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recent activity -->
+    {% if recent_lessons %}
+    <div class="card">
+      <div class="card-body p-4">
+        <h6 class="fw-700 mb-4">So'nggi faollik</h6>
+        <div class="d-flex flex-column gap-1">
+          {% for prog in recent_lessons %}
+          <div class="activity-item">
+            <div class="activity-icon">
+              <i class="fas fa-check" style="color:var(--success);font-size:.75rem"></i>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="fw-600 text-sm truncate">{{ prog.lesson.title }}</div>
+              <div class="text-xs text-muted">{{ prog.lesson.module.course.subject.name }}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <span class="badge badge-green rounded-pill text-xs">Yakunlandi</span>
+              {% if prog.completed_at %}
+              <div class="text-xs text-muted mt-1">{{ prog.completed_at|date:"d-M" }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- Right column -->
+  <div class="col-lg-4">
+
+    <!-- DTM score -->
+    {% if stats.dtm_score %}
+    <div class="dtm-card mb-4">
+      <div style="position:relative;z-index:1">
+        <div style="color:rgba(255,255,255,.65);font-size:.72rem;font-weight:600;margin-bottom:6px">
+          <i class="fas fa-graduation-cap me-1"></i> Taxminiy DTM Natijasi
+        </div>
+        <div class="dtm-score">{{ stats.dtm_score }}</div>
+        <div style="color:rgba(255,255,255,.5);font-size:.82rem;margin-bottom:14px">/ 189 ball</div>
+        <div class="progress" style="height:5px;background:rgba(255,255,255,.15)">
+          <div class="progress-bar bg-white" data-width="{{ stats.dtm_score|percent_of:189 }}" style="width:0%;border-radius:99px"></div>
+        </div>
+        <div class="d-flex justify-content-between mt-1">
+          <small style="color:rgba(255,255,255,.35);font-size:.68rem">0</small>
+          <small style="color:rgba(255,255,255,.5);font-size:.68rem">{{ stats.dtm_score|percent_of:189 }}%</small>
+          <small style="color:rgba(255,255,255,.35);font-size:.68rem">189</small>
+        </div>
+        <a href="{% url 'diagnostic_results' %}" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;padding:7px 14px;background:rgba(255,255,255,.12);color:#fff;border-radius:99px;font-size:.75rem;border:1px solid rgba(255,255,255,.18);font-weight:600;text-decoration:none;transition:background .15s">
+          Batafsil natijalar <i class="fas fa-arrow-right" style="font-size:.65rem"></i>
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Learning path progress -->
+    {% if active_path %}
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-700 mb-0">O'quv Rejam</h6>
+          <a href="{% url 'learning_path' %}" class="text-xs fw-600" style="color:var(--primary)">Ko'rish →</a>
+        </div>
+        {% with pct=active_path.get_progress %}
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted text-xs">{{ active_path.get_completed_count }} / {{ active_path.steps.count }} qadam</span>
+          <span class="fw-700 text-sm" style="color:var(--primary)">{{ pct }}%</span>
+        </div>
+        <div class="progress progress-md mb-3">
+          <div class="progress-bar" style="background:var(--primary);width:{{ pct }}%"></div>
+        </div>
+        {% endwith %}
+        {% with next_step=active_path.get_next_step %}
+        {% if next_step %}
+        <a href="{% url 'lesson_detail' next_step.lesson.id %}" class="btn btn-primary w-100 btn-pill" style="font-size:.82rem">
+          <i class="fas fa-play me-1"></i> Davom ettirish
+        </a>
+        {% else %}
+        <div class="text-center py-1">
+          <div class="fw-700 text-success text-sm"><i class="fas fa-check-circle me-1"></i>Reja yakunlandi!</div>
+        </div>
+        {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent achievements -->
+    {% if recent_achievements %}
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-700 mb-0">So'nggi yutuqlar</h6>
+          <a href="{% url 'achievements' %}" class="text-xs fw-600" style="color:var(--primary)">Barchasi →</a>
+        </div>
+        <div class="row g-2">
+          {% for ua in recent_achievements %}
+          <div class="col-6">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--slate-50);border-radius:var(--radius);border:1px solid var(--border)">
+              <span style="font-size:1.3rem;flex-shrink:0">{{ ua.achievement.icon }}</span>
+              <div style="min-width:0">
+                <div class="fw-600 truncate" style="font-size:.73rem">{{ ua.achievement.name }}</div>
+                <div class="text-xs text-muted">{{ ua.achievement.points }} ball</div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- AI Mentor widget -->
+    <div class="card" style="border-color:rgba(79,70,229,.15)">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div style="width:38px;height:38px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <i class="fas fa-robot" style="color:#fff;font-size:.95rem"></i>
+          </div>
+          <div style="flex:1">
+            <div class="fw-700 text-sm">AI Mentor</div>
+            <div class="text-xs text-muted">Matematik, Tarix, Ona tili</div>
+          </div>
+          <div style="width:7px;height:7px;background:var(--success);border-radius:50%;flex-shrink:0"></div>
+        </div>
+        <p class="text-muted text-sm mb-3" style="line-height:1.5">Savollaringiz bormi? AI mentor 24/7 javob beradi.</p>
+        <a href="{% url 'mentor' %}" class="btn btn-primary w-100 btn-pill" style="font-size:.82rem">
+          <i class="fas fa-comment me-1"></i> Savol berish
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const wLabels = [{% for d in weekly %}"{{ d.day }}",{% endfor %}];
+const wData   = [{% for d in weekly %}{{ d.count }},{% endfor %}];
+new Chart(document.getElementById('weeklyChart'), {
+  type: 'bar',
+  data: {
+    labels: wLabels,
+    datasets: [{
+      data: wData,
+      backgroundColor: wData.map(v => v > 0 ? '#4F46E5' : '#E2E8F0'),
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.raw} ta dars` } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 }, color: '#94A3B8' } },
+      y: { display: false, beginAtZero: true }
+    }
+  }
+});
+</script>
+{% endblock %}
+{% endblock %}

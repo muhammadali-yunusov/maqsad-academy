@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Darslar — Maqsad Academy{% endblock %}
+{% block nav_lessons %}active{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="section-header mb-4" style="text-align:left">
+    <span class="section-badge"><i class="fas fa-book-open me-1"></i> Darslar</span>
+    <h2 class="section-title mt-2">Tavsiya Etilgan Darslar</h2>
+    <p class="text-muted">Diagnostik natijangizga asosan tanlangan darslar</p>
+  </div>
+
+  <!-- Filter pills -->
+  <div class="filter-pills mb-4">
+    <a href="{% url 'lessons' %}" class="filter-pill {% if not subject_filter %}active{% endif %}">
+      Hammasi
+    </a>
+    {% for subject in subjects %}
+    <a href="{% url 'lessons' %}?subject={{ subject.id }}"
+       class="filter-pill {% if subject_filter == subject.id|stringformat:'s' %}active{% endif %}">
+      {{ subject.icon }} {{ subject.name }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Lessons Grid -->
+  {% if lessons %}
+  <div class="row g-4">
+    {% for item in lessons %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="lesson-card">
+        <!-- Thumbnail -->
+        <div class="lesson-thumb"
+             style="background:linear-gradient(135deg,
+               {% if item.obj.subject.color == 'indigo' %}#4F46E5,#6366F1
+               {% elif item.obj.subject.color == 'orange' %}#F59E0B,#EF4444
+               {% else %}#10B981,#059669{% endif %})">
+          <span>{{ item.obj.thumbnail_emoji }}</span>
+          {% if item.is_completed %}
+          <div class="completed-badge"><i class="fas fa-check me-1"></i>Bajarildi</div>
+          {% endif %}
+        </div>
+
+        <!-- Body -->
+        <div class="lesson-body">
+          <div class="lesson-meta">
+            <span class="lesson-badge bg-{{ item.obj.get_difficulty_color }} bg-opacity-10
+                         text-{{ item.obj.get_difficulty_color }}">
+              {{ item.obj.get_difficulty_display }}
+            </span>
+            <span class="lesson-badge bg-secondary bg-opacity-10 text-secondary">
+              <i class="fas fa-clock me-1"></i>{{ item.obj.duration }} min
+            </span>
+          </div>
+          <div class="lesson-title">{{ item.obj.title }}</div>
+          <p class="text-muted small mb-3" style="font-size:.78rem;line-height:1.5">
+            {{ item.obj.subject.icon }} {{ item.obj.subject.name }}
+          </p>
+          <a href="{% url 'lesson_detail' item.obj.id %}"
+             class="btn btn-primary btn-sm rounded-pill w-100 lesson-btn">
+            {% if item.is_completed %}
+              <i class="fas fa-redo me-1"></i>Qayta Ko'rish
+            {% else %}
+              <i class="fas fa-play me-1"></i>Darsni Boshlash
+            {% endif %}
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <div style="font-size:4rem" class="mb-3">📚</div>
+    <h5 class="text-muted">Darslar topilmadi</h5>
+    <p class="text-muted small">Boshqa fan bo'yicha filter qo'llang</p>
+    <a href="{% url 'lessons' %}" class="btn btn-primary rounded-pill px-4">Barchasi</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

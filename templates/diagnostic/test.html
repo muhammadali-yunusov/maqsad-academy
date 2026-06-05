@@ -1,0 +1,79 @@
+{% extends 'dashboard_base.html' %}
+{% load extra_filters %}
+{% block title %}Diagnostik Test{% endblock %}
+{% block nav_diag %}active{% endblock %}
+{% block mob_test %}active{% endblock %}
+{% block page_title %}Diagnostik Test{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;margin:0 auto">
+
+  <!-- Header -->
+  <div class="text-center mb-4">
+    <h1 class="fw-800" style="font-size:1.6rem">Bilim Darajangizni Aniqlang</h1>
+    <p class="text-muted text-sm">{{ total }} ta savol — taxminan 7 daqiqa</p>
+  </div>
+
+  <!-- Progress -->
+  <div class="card mb-4">
+    <div class="card-body py-3 px-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-600 text-sm" id="diagCounter">1 / {{ total }}</span>
+        <span class="text-muted text-xs"><i class="fas fa-clock me-1"></i>~7 daqiqa</span>
+      </div>
+      <div class="test-progress-bar">
+        <div class="test-progress-fill" id="diagFill" style="width:{% widthratio 1 total 100 %}%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Questions -->
+  {% for q in questions %}
+  <div class="question-slide {% if not forloop.first %}d-none{% endif %}" data-qid="{{ q.id }}">
+    <div class="question-card">
+      <div class="subject-tag"
+           style="background:{% if q.subject_color == 'indigo' %}#4F46E5{% elif q.subject_color == 'orange' %}#F59E0B{% else %}#10B981{% endif %}">
+        {{ q.subject_icon }} {{ q.subject_name }}
+      </div>
+      <div class="question-text">{{ q.text }}</div>
+      <div class="choices-container">
+        {% for choice in q.choices %}
+        <div class="choice-item" onclick="selectAnswer('{{ q.id }}', '{{ choice.id }}', this)">
+          <div class="choice-letter">{{ forloop.counter|letter }}</div>
+          <span class="choice-text">{{ choice.text }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- Navigation -->
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <button class="btn btn-secondary btn-pill" id="prevBtn" onclick="prevQ()" disabled>
+      <i class="fas fa-arrow-left me-1"></i> Orqaga
+    </button>
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary btn-pill" id="nextBtn" onclick="nextQ()">
+        Keyingi <i class="fas fa-arrow-right ms-1"></i>
+      </button>
+      <button class="btn btn-success btn-pill d-none" id="submitBtn" onclick="submitDiagnostic()">
+        <i class="fas fa-paper-plane me-1"></i> Natijani Ko'rish
+      </button>
+    </div>
+  </div>
+
+  <!-- Info -->
+  <div class="card mt-4">
+    <div class="card-body p-3">
+      <div class="d-flex justify-content-around text-center">
+        <div><div class="fw-700 gradient-text">📐 5</div><div class="text-xs text-muted">Matematika</div></div>
+        <div style="border-left:1px solid var(--border)"></div>
+        <div><div class="fw-700 gradient-text">📜 5</div><div class="text-xs text-muted">Tarix</div></div>
+        <div style="border-left:1px solid var(--border)"></div>
+        <div><div class="fw-700 gradient-text">📝 5</div><div class="text-xs text-muted">Ona Tili</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

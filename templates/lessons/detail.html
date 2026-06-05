@@ -1,0 +1,213 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block nav_courses %}active{% endblock %}
+{% block page_title %}{{ lesson.title }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb-nav mb-3">
+      <a href="{% url 'course_list' %}">Kurslar</a>
+      <i class="fas fa-chevron-right"></i>
+      <a href="{% url 'course_detail' lesson.module.course.slug %}">{{ lesson.module.course.title }}</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>{{ lesson.title }}</span>
+    </nav>
+
+    <!-- Video -->
+    {% if embed_url %}
+    <div class="video-wrap mb-4">
+      <iframe src="{{ embed_url }}" title="{{ lesson.title }}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+    </div>
+    {% else %}
+    <div class="video-placeholder mb-4" style="background:linear-gradient(135deg,{% if lesson.module.course.subject.color == 'indigo' %}#4F46E5,#3730A3{% elif lesson.module.course.subject.color == 'orange' %}#D97706,#B45309{% else %}#059669,#047857{% endif %})">
+      <div class="video-placeholder-inner">
+        <div class="video-placeholder-circle">
+          <i class="fas fa-play"></i>
+        </div>
+        <div class="video-placeholder-text">{{ lesson.title }}</div>
+        <div class="video-placeholder-sub">{{ lesson.module.course.title }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Title & meta card -->
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+          <span class="badge badge-indigo rounded-pill text-xs">{{ lesson.module.course.subject.icon }} {{ lesson.module.course.subject.name }}</span>
+          <span class="text-muted text-xs"><i class="fas fa-clock me-1"></i>{{ lesson.duration }} daqiqa</span>
+          <span class="text-muted text-xs"><i class="fas fa-layer-group me-1"></i>{{ lesson.module.title }}</span>
+        </div>
+        <h2 class="fw-800 mb-3" style="font-size:1.35rem;line-height:1.3">{{ lesson.title }}</h2>
+        {% if lesson.description %}
+        <p class="text-muted mb-0" style="font-size:.9rem;line-height:1.75">{{ lesson.description }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Objectives -->
+    {% if objectives %}
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <h5 class="fw-700 mb-3">
+          <i class="fas fa-bullseye me-2" style="color:var(--primary)"></i>O'quv Maqsadlari
+        </h5>
+        <div class="d-flex flex-column gap-2">
+          {% for obj in objectives %}
+          <div style="display:flex;align-items:flex-start;gap:12px;padding:10px 12px;background:rgba(79,70,229,.04);border-radius:10px;border:1px solid rgba(79,70,229,.08)">
+            <div style="width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;margin-top:1px">{{ forloop.counter }}</div>
+            <span style="font-size:.875rem;line-height:1.5">{{ obj }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Completion section -->
+    {% if progress.completed %}
+    <div class="card mb-4" style="background:rgba(16,185,129,.04);border-color:rgba(16,185,129,.2)">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-3">
+          <div style="width:40px;height:40px;background:var(--success);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <i class="fas fa-check" style="color:#fff"></i>
+          </div>
+          <div>
+            <div class="fw-700 text-success">Bu darsni muvaffaqiyatli yakunladingiz!</div>
+            <div class="text-muted text-sm mt-1">
+              {% if has_quiz %}Quiz ham ishlashni unutmang.{% else %}Keyingi darsga o'tishingiz mumkin.{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between gap-3">
+          <div>
+            <div class="fw-700 mb-1">Darsni yakunladingizmi?</div>
+            <div class="text-muted text-sm">Davomiylik: {{ lesson.duration }} daqiqa</div>
+          </div>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="complete">
+            <button type="submit" class="btn btn-success btn-pill" style="white-space:nowrap">
+              <i class="fas fa-check me-1"></i> Yakunladim
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Navigation -->
+    <div class="d-flex justify-content-between gap-3">
+      {% if prev_lesson %}
+      <a href="{% url 'lesson_detail' prev_lesson.id %}" class="btn btn-secondary btn-pill">
+        <i class="fas fa-arrow-left me-1"></i> Oldingi
+      </a>
+      {% else %}<div></div>{% endif %}
+      {% if next_lesson %}
+      <a href="{% url 'lesson_detail' next_lesson.id %}" class="btn btn-primary btn-pill">
+        Keyingi <i class="fas fa-arrow-right ms-1"></i>
+      </a>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    <div class="sticky-top" style="top:80px;display:flex;flex-direction:column;gap:16px">
+
+      <!-- Lesson info -->
+      <div class="card">
+        <div class="card-body p-4">
+          <h6 class="fw-700 mb-4">Dars haqida</h6>
+          <div class="d-flex flex-column">
+            <div class="d-flex justify-content-between py-2 text-sm" style="border-bottom:1px solid var(--border)">
+              <span class="text-muted">Kurs</span>
+              <span class="fw-600 text-end" style="max-width:65%">{{ lesson.module.course.title }}</span>
+            </div>
+            <div class="d-flex justify-content-between py-2 text-sm" style="border-bottom:1px solid var(--border)">
+              <span class="text-muted">Modul</span>
+              <span class="fw-600 text-end" style="max-width:65%">{{ lesson.module.title }}</span>
+            </div>
+            <div class="d-flex justify-content-between py-2 text-sm" style="border-bottom:1px solid var(--border)">
+              <span class="text-muted">Davomiyligi</span>
+              <span class="fw-600">{{ lesson.duration }} min</span>
+            </div>
+            <div class="d-flex justify-content-between py-2 text-sm">
+              <span class="text-muted">Quiz</span>
+              <span class="fw-600 {% if has_quiz %}text-success{% else %}text-muted{% endif %}">
+                {% if has_quiz %}Mavjud{% else %}—{% endif %}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card">
+        <div class="card-body p-4">
+          <h6 class="fw-700 mb-3">Harakatlar</h6>
+          <div class="d-flex flex-column gap-2">
+            {% if has_quiz %}
+            <a href="{% url 'quiz' lesson.quiz.id %}" class="btn btn-primary w-100 btn-pill">
+              <i class="fas fa-pencil-alt me-1"></i> Quizni Boshlash
+            </a>
+            {% endif %}
+            <a href="{% url 'course_detail' lesson.module.course.slug %}" class="btn btn-secondary w-100 btn-pill">
+              <i class="fas fa-th-list me-1"></i> Kurs ro'yxati
+            </a>
+            <a href="{% url 'mentor' %}" class="btn btn-outline-primary w-100 btn-pill" style="font-size:.82rem">
+              <i class="fas fa-robot me-1"></i> Savol berish
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Lesson Completion Modal -->
+{% if just_completed %}
+<div class="modal fade" id="completionModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 overflow-hidden">
+      <div class="completion-modal-body">
+        <div class="cert-badge">🎉</div>
+        {% if course_completed %}
+        <h3 class="fw-800 mb-2" style="font-size:1.4rem">Kurs yakunlandi!</h3>
+        <p class="text-muted mb-1">Tabriklaymiz! <strong>{{ lesson.module.course.title }}</strong> kursini muvaffaqiyatli tugatdingiz!</p>
+        {% else %}
+        <h3 class="fw-800 mb-2" style="font-size:1.4rem">Dars yakunlandi!</h3>
+        <p class="text-muted mb-1">Ajoyib! <strong>{{ lesson.title }}</strong> darsini tugatdingiz.</p>
+        {% endif %}
+        <p class="text-muted text-sm mb-4">Davom eting — maqsadingizga yaqinlashmoqdasiz!</p>
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+          {% if has_quiz %}
+          <a href="{% url 'quiz' lesson.quiz.id %}" class="btn btn-primary btn-pill">
+            <i class="fas fa-pencil-alt me-1"></i> Quizni Yeching
+          </a>
+          {% endif %}
+          {% if lesson.get_next %}
+          <a href="{% url 'lesson_detail' lesson.get_next.id %}" class="btn btn-success btn-pill">
+            Keyingi dars <i class="fas fa-arrow-right ms-1"></i>
+          </a>
+          {% endif %}
+          <button class="btn btn-secondary btn-pill" data-bs-dismiss="modal">Yopish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

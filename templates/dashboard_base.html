@@ -1,0 +1,165 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} - Maqsad Academy</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="{% static 'css/main.css' %}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="appSidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon"><i class="fas fa-graduation-cap"></i></div>
+      <div class="sidebar-logo-text">
+        Maqsad Academy
+        <small>DTM Tayyorgarlik</small>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Asosiy</div>
+      <a href="{% url 'dashboard' %}" class="sidebar-link {% block nav_dash %}{% endblock %}">
+        <i class="fas fa-th-large"></i> Dashboard
+      </a>
+      <a href="{% url 'course_list' %}" class="sidebar-link {% block nav_courses %}{% endblock %}">
+        <i class="fas fa-book-open"></i> Kurslar
+      </a>
+      <a href="{% url 'learning_path' %}" class="sidebar-link {% block nav_path %}{% endblock %}">
+        <i class="fas fa-route"></i> O'quv Rejam
+      </a>
+
+      <div class="sidebar-divider"></div>
+      <div class="nav-section-label">O'rganish</div>
+      <a href="{% url 'diagnostic_test' %}" class="sidebar-link {% block nav_diag %}{% endblock %}">
+        <i class="fas fa-clipboard-list"></i> Diagnostik Test
+      </a>
+      <a href="{% url 'diagnostic_results' %}" class="sidebar-link {% block nav_results %}{% endblock %}">
+        <i class="fas fa-chart-bar"></i> Natijalar
+      </a>
+      <a href="{% url 'mentor' %}" class="sidebar-link {% block nav_mentor %}{% endblock %}">
+        <i class="fas fa-robot"></i> AI Mentor
+      </a>
+
+      <div class="sidebar-divider"></div>
+      <div class="nav-section-label">Jamoa</div>
+      <a href="{% url 'leaderboard' %}" class="sidebar-link {% block nav_leader %}{% endblock %}">
+        <i class="fas fa-ranking-star"></i> Reyting
+      </a>
+      <a href="{% url 'achievements' %}" class="sidebar-link {% block nav_ach %}{% endblock %}">
+        <i class="fas fa-trophy"></i> Yutuqlar
+      </a>
+
+      <div class="sidebar-divider"></div>
+      <div class="nav-section-label">Profil</div>
+      <a href="{% url 'notifications' %}" class="sidebar-link {% block nav_notif %}{% endblock %}">
+        <i class="fas fa-bell"></i> Bildirishnomalar
+      </a>
+      <a href="{% url 'profile' %}" class="sidebar-link {% block nav_profile %}{% endblock %}">
+        <i class="fas fa-user-circle"></i> Profil
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a href="{% url 'logout' %}" class="sidebar-link" style="color:rgba(255,255,255,.4)">
+        <i class="fas fa-sign-out-alt"></i> Chiqish
+      </a>
+      <div class="sidebar-user mt-2">
+        <div class="sidebar-avatar">{{ request.user.profile.get_initials }}</div>
+        <div style="overflow:hidden">
+          <div class="truncate fw-600" style="font-size:.8rem;color:#fff">
+            {{ request.user.profile.get_display_name }}
+          </div>
+          <div style="font-size:.7rem;color:rgba(255,255,255,.4)">
+            {{ request.user.profile.get_level_display_uz }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Main wrap -->
+  <div class="main-wrap">
+
+    <!-- Top Header -->
+    <header class="top-header">
+      <button class="btn btn-icon d-lg-none" id="sidebarToggle" style="border:none;background:none">
+        <i class="fas fa-bars text-muted"></i>
+      </button>
+      <div class="header-title">{% block page_title %}Dashboard{% endblock %}</div>
+      <div class="header-search">
+        <i class="fas fa-search search-icon"></i>
+        <form id="headerSearchForm" action="{% url 'search' %}" method="get">
+          <input type="text" name="q" placeholder="Kurs yoki dars qidirish..."
+                 value="{{ request.GET.q }}" autocomplete="off">
+        </form>
+      </div>
+      <div class="header-actions">
+        <a href="{% url 'notifications' %}" class="header-icon-btn">
+          <i class="fas fa-bell"></i>
+        </a>
+        <a href="{% url 'profile' %}" class="header-user text-decoration-none">
+          <div class="header-avatar">{{ request.user.profile.get_initials }}</div>
+          <span class="d-none d-md-block fw-600" style="font-size:.82rem;color:var(--text)">
+            {{ request.user.profile.get_display_name|truncatechars:20 }}
+          </span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Toast notifications -->
+    {% if messages %}
+    <div class="position-fixed top-0 end-0 p-3" style="z-index:1100">
+      {% for message in messages %}
+      <div class="toast align-items-center border-0 {% if message.tags == 'error' %}bg-danger{% else %}bg-success{% endif %} text-white" role="alert">
+        <div class="d-flex">
+          <div class="toast-body">{{ message }}</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Page Content -->
+    <div class="page-content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Mobile bottom nav -->
+<nav class="mobile-bottom-nav">
+  <a href="{% url 'dashboard' %}" class="mob-nav-item {% block mob_dash %}{% endblock %}">
+    <i class="fas fa-th-large"></i><span>Dashboard</span>
+  </a>
+  <a href="{% url 'course_list' %}" class="mob-nav-item {% block mob_courses %}{% endblock %}">
+    <i class="fas fa-book-open"></i><span>Kurslar</span>
+  </a>
+  <a href="{% url 'diagnostic_test' %}" class="mob-nav-item {% block mob_test %}{% endblock %}">
+    <i class="fas fa-clipboard-list"></i><span>Test</span>
+  </a>
+  <a href="{% url 'mentor' %}" class="mob-nav-item {% block mob_mentor %}{% endblock %}">
+    <i class="fas fa-robot"></i><span>Mentor</span>
+  </a>
+  <a href="{% url 'profile' %}" class="mob-nav-item {% block mob_profile %}{% endblock %}">
+    <i class="fas fa-user"></i><span>Profil</span>
+  </a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,244 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Test Natijalari{% endblock %}
+{% block nav_results %}active{% endblock %}
+{% block page_title %}Test Natijalari{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Left -->
+  <div class="col-lg-7">
+
+    <!-- Score bars -->
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <h5 class="fw-700 mb-4"><i class="fas fa-chart-bar me-2" style="color:var(--primary)"></i>Fan bo'yicha natijalar</h5>
+        {% for sr in subject_results %}
+        <div class="result-bar-item">
+          <div class="result-bar-header">
+            <div class="result-bar-label">
+              <span style="font-size:1.2rem">{{ sr.subject.icon }}</span>
+              <span>{{ sr.subject.name }}</span>
+              {% with lbl=sr.get_label %}
+              <span class="analysis-pill {{ lbl.0|lower }}">{{ lbl.2 }} {{ lbl.0 }}</span>
+              {% endwith %}
+            </div>
+            <div class="result-bar-value {% if sr.percent >= 70 %}text-success{% elif sr.percent >= 40 %}text-warning{% else %}text-danger{% endif %}">
+              {{ sr.percent }}%
+              <span class="text-muted fw-400 text-xs ms-1">{{ sr.correct }}/{{ sr.total }}</span>
+            </div>
+          </div>
+          <div class="progress progress-md">
+            <div class="progress-bar {% if sr.percent >= 70 %}bg-success{% elif sr.percent >= 40 %}bg-warning{% else %}bg-danger{% endif %}"
+                 data-width="{{ sr.percent }}" style="width:0%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Chart + Study plan -->
+    <div class="row g-4">
+      <!-- Doughnut chart -->
+      <div class="col-md-5">
+        <div class="card h-100">
+          <div class="card-body p-4 d-flex flex-column">
+            <h6 class="fw-700 mb-3">Bilim taqsimoti</h6>
+            <div class="d-flex align-items-center justify-content-center flex-grow-1">
+              <canvas id="subjectChart" style="max-height:180px"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Study plan -->
+      <div class="col-md-7">
+        {% if study_plan %}
+        <div class="card h-100">
+          <div class="card-body p-4">
+            <h6 class="fw-700 mb-1"><i class="fas fa-calendar-alt me-2" style="color:var(--primary)"></i>14 Kunlik Reja</h6>
+            {% if weakest %}<p class="text-muted text-xs mb-3">Zaif fan: <strong>{{ weakest.subject.name }}</strong></p>{% endif %}
+            <div style="max-height:260px;overflow-y:auto">
+              {% for item in study_plan %}
+              <div class="timeline-item" style="padding:8px 0">
+                <div class="timeline-day" style="min-width:44px;height:44px;font-size:.9rem">{{ item.day }}<small style="font-size:.55rem">-kun</small></div>
+                <div style="flex:1;font-size:.82rem;font-weight:500">{{ item.topic }}</div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right -->
+  <div class="col-lg-5">
+
+    <!-- DTM card -->
+    <div class="dtm-card mb-4">
+      <div style="position:relative;z-index:1">
+        <div style="color:rgba(255,255,255,.7);font-size:.75rem;font-weight:600;margin-bottom:8px">
+          <i class="fas fa-graduation-cap me-1"></i> Taxminiy DTM Natijasi
+        </div>
+        <div class="dtm-score">{{ result.dtm_score }}</div>
+        <div style="color:rgba(255,255,255,.6);font-size:.85rem;margin-bottom:4px">/ 189 ball</div>
+        <div style="color:rgba(255,255,255,.45);font-size:.72rem;margin-bottom:14px">
+          <i class="fas fa-info-circle me-1"></i>Matematika va Ona Tili asosida
+        </div>
+        <div class="progress" style="height:8px;background:rgba(255,255,255,.2)">
+          <div class="progress-bar bg-white" data-width="{{ mandatory_percent }}" style="width:0%;border-radius:99px"></div>
+        </div>
+        <div class="d-flex justify-content-between mt-1">
+          <small style="color:rgba(255,255,255,.5)">0</small>
+          <small style="color:rgba(255,255,255,.5)">{{ mandatory_percent }}% asosiy fanlar</small>
+          <small style="color:rgba(255,255,255,.5)">189</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="d-flex flex-column gap-2 mb-4">
+      {% if active_path %}
+      <a href="{% url 'learning_path' %}" class="btn btn-primary btn-pill">
+        <i class="fas fa-route me-1"></i> O'quv Rejamga O'tish
+      </a>
+      {% endif %}
+      <a href="{% url 'course_list' %}" class="btn btn-secondary btn-pill">
+        <i class="fas fa-book-open me-1"></i> Kurslarga O'tish
+      </a>
+      <a href="{% url 'diagnostic_test' %}" class="btn btn-outline-primary btn-pill" style="font-size:.85rem">
+        <i class="fas fa-redo me-1"></i> Qaytadan Ishlash
+      </a>
+    </div>
+
+    <!-- AI Mentor suggestion -->
+    <div class="card" style="background:rgba(79,70,229,.04);border-color:rgba(79,70,229,.15)">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-start gap-3">
+          <div style="width:40px;height:40px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">🤖</div>
+          <div>
+            <div class="fw-700 text-sm mb-1">AI Mentor tavsiyasi</div>
+            <p class="text-muted text-xs mb-2">
+              {% if weakest %}{{ weakest.subject.name }} fanidan boshlashingizni tavsiya qilamiz. Har kuni 1-2 soat muntazam o'qing.{% else %}Ajoyib natija! Darslarni davom eting.{% endif %}
+            </p>
+            <a href="{% url 'mentor' %}" class="btn btn-primary btn-sm btn-pill">
+              <i class="fas fa-robot me-1"></i> Mentor bilan gaplash
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History -->
+    {% if all_results.count > 1 %}
+    <div class="card mt-4">
+      <div class="card-body p-4">
+        <h6 class="fw-700 mb-3">Test tarixi</h6>
+        {% for r in all_results %}
+        <a href="{% url 'diagnostic_results_detail' r.id %}" class="d-flex justify-content-between align-items-center py-2 text-decoration-none border-bottom" style="border-color:var(--border)!important">
+          <div>
+            <div class="fw-600 text-sm">{{ r.dtm_score }} / 189 ball</div>
+            <div class="text-xs text-muted">{{ r.created_at|date:"d-M-Y H:i" }}</div>
+          </div>
+          <span class="badge {% if r.total_percent >= 70 %}badge-green{% elif r.total_percent >= 40 %}badge-orange{% else %}badge-red{% endif %} rounded-pill text-xs">{{ r.total_percent }}%</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Per-question results (only available right after submission) -->
+{% if question_results %}
+<div class="container mt-4" style="max-width:900px">
+  <details class="diag-details">
+    <summary class="diag-details-summary">
+      <span>
+        <i class="fas fa-list-ul me-2"></i>Savollar bo'yicha batafsil natija
+      </span>
+      <span class="diag-details-count">
+        {{ question_results|length }} ta savol
+        <i class="fas fa-chevron-down ms-2 diag-chevron"></i>
+      </span>
+    </summary>
+    <div class="diag-details-body">
+      {% for qr in question_results %}
+      <div class="qr-question mb-3">
+        <!-- Question header -->
+        <div class="qr-q-header {% if qr.is_correct %}qr-q-correct{% else %}qr-q-wrong{% endif %}">
+          <div class="qr-q-icon">
+            {% if qr.is_correct %}<i class="fas fa-check"></i>
+            {% else %}<i class="fas fa-times"></i>{% endif %}
+          </div>
+          <div class="qr-q-num">{{ forloop.counter }}-savol &mdash; {{ qr.subject_icon }} {{ qr.subject_name }}</div>
+          <div class="qr-q-status">{% if qr.is_correct %}To'g'ri{% elif qr.answered %}Xato{% else %}Javob berilmagan{% endif %}</div>
+        </div>
+        <!-- Question text -->
+        <div class="qr-q-text">{{ qr.text }}</div>
+        <!-- Choices -->
+        <div class="qr-choices">
+          {% for c in qr.choices %}
+          <div class="qr-choice
+            {% if c.state == 'correct' %}qr-choice-correct
+            {% elif c.state == 'wrong' %}qr-choice-wrong
+            {% else %}qr-choice-neutral{% endif %}">
+            <div class="qr-choice-icon">
+              {% if c.state == 'correct' %}<i class="fas fa-check"></i>
+              {% elif c.state == 'wrong' %}<i class="fas fa-times"></i>
+              {% else %}<i class="far fa-circle"></i>{% endif %}
+            </div>
+            <span class="qr-choice-text">{{ c.text }}</span>
+            {% if c.state == 'correct' %}
+              <span class="qr-choice-label">To'g'ri javob</span>
+            {% elif c.state == 'wrong' %}
+              <span class="qr-choice-label">Sizning javob</span>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </details>
+</div>
+{% endif %}
+
+{% block extra_js %}
+<script>
+// Doughnut chart
+const labels = [{% for sr in subject_results %}"{{ sr.subject.name }}",{% endfor %}];
+const data   = [{% for sr in subject_results %}{{ sr.percent }},{% endfor %}];
+const colors = ['#4F46E5','#F59E0B','#10B981','#EF4444','#6366F1'];
+
+new Chart(document.getElementById('subjectChart'), {
+  type: 'doughnut',
+  data: {
+    labels: labels,
+    datasets: [{
+      data: data,
+      backgroundColor: colors.slice(0, labels.length),
+      borderWidth: 0,
+      hoverOffset: 6,
+    }]
+  },
+  options: {
+    cutout: '68%',
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { font: { family: 'Inter', size: 11 }, padding: 12, boxWidth: 10 }
+      },
+      tooltip: {
+        callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}%` }
+      }
+    }
+  }
+});
+</script>
+{% endblock %}
+{% endblock %}

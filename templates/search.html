@@ -1,0 +1,101 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Qidiruv{% endblock %}
+{% block page_title %}Qidiruv{% endblock %}
+
+{% block content %}
+
+<!-- Search bar -->
+<div class="card mb-5">
+  <div class="card-body p-4">
+    <form action="{% url 'search' %}" method="get">
+      <div class="search-bar-wrap">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" name="q" value="{{ q }}" placeholder="Kurs yoki dars qidirish..."
+               class="form-control" style="padding-left:40px;font-size:.95rem;height:46px" autofocus>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if q %}
+  {% if not courses and not lessons %}
+  <div class="empty-state">
+    <span class="empty-state-icon" style="font-size:2.5rem;opacity:.3">
+      <i class="fas fa-search"></i>
+    </span>
+    <h3 class="mt-3">"{{ q }}" bo'yicha hech narsa topilmadi</h3>
+    <p>Boshqa kalit so'z bilan qidiring</p>
+    <a href="{% url 'course_list' %}" class="btn btn-primary btn-pill mt-3">
+      <i class="fas fa-book-open me-1"></i> Barcha kurslar
+    </a>
+  </div>
+  {% else %}
+  <div class="d-flex align-items-center gap-2 mb-4">
+    <span class="fw-700">"{{ q }}"</span>
+    <span class="text-muted">uchun</span>
+    <span class="badge badge-indigo rounded-pill">{{ total }} ta natija</span>
+  </div>
+
+  {% if courses %}
+  <div class="mb-5">
+    <h6 class="fw-700 mb-3" style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em">
+      <i class="fas fa-book-open me-2"></i>Kurslar ({{ courses|length }})
+    </h6>
+    <div class="row g-3">
+      {% for course in courses %}
+      <div class="col-md-6 col-lg-4">
+        <a href="{% url 'course_detail' course.slug %}" class="text-decoration-none">
+          <div class="card card-hover" style="transition:box-shadow .2s,transform .2s">
+            <div class="card-body p-3 d-flex align-items-center gap-3">
+              <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,{% if course.subject.color == 'indigo' %}#4F46E5,#6366F1{% elif course.subject.color == 'orange' %}#F59E0B,#EF4444{% else %}#10B981,#059669{% endif %});display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0">
+                {{ course.thumbnail_emoji }}
+              </div>
+              <div style="min-width:0">
+                <div class="fw-600 text-sm truncate">{{ course.title }}</div>
+                <div class="text-xs text-muted">{{ course.subject.icon }} {{ course.subject.name }} • {{ course.get_difficulty_display }}</div>
+              </div>
+              <i class="fas fa-chevron-right text-muted ms-auto" style="font-size:.7rem;flex-shrink:0"></i>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if lessons %}
+  <div>
+    <h6 class="fw-700 mb-3" style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em">
+      <i class="fas fa-play-circle me-2"></i>Darslar ({{ lessons|length }})
+    </h6>
+    <div class="card">
+      <div class="card-body p-2">
+        {% for lesson in lessons %}
+        <a href="{% url 'lesson_detail' lesson.id %}" class="lesson-item text-decoration-none">
+          <div style="width:36px;height:36px;border-radius:8px;background:rgba(79,70,229,.08);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0">
+            {{ lesson.module.course.subject.icon }}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="fw-600 text-sm truncate">{{ lesson.title }}</div>
+            <div class="text-xs text-muted">{{ lesson.module.course.subject.name }} • {{ lesson.module.course.title }} • {{ lesson.duration }} min</div>
+          </div>
+          <div class="lesson-play-btn" style="opacity:1"><i class="fas fa-play"></i></div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+  {% endif %}
+
+{% else %}
+<!-- No search yet -->
+<div class="text-center py-5">
+  <div style="font-size:3rem;opacity:.15;margin-bottom:16px"><i class="fas fa-search"></i></div>
+  <h5 class="fw-700 mb-2">Nima qidirmoqchisiz?</h5>
+  <p class="text-muted text-sm">Kurs nomi yoki dars mavzusini kiriting</p>
+</div>
+{% endif %}
+
+{% endblock %}

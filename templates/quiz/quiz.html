@@ -1,0 +1,79 @@
+{% extends 'dashboard_base.html' %}
+{% load extra_filters %}
+{% block title %}Quiz — {{ quiz.title }}{% endblock %}
+{% block nav_courses %}active{% endblock %}
+{% block page_title %}Quiz{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;margin:0 auto">
+
+  <!-- Header -->
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <h2 class="fw-800 mb-1" style="font-size:1.4rem">{{ quiz.title }}</h2>
+      <div class="d-flex gap-3 text-muted text-xs">
+        <span><i class="fas fa-list me-1"></i>{{ quiz.get_question_count }} savol</span>
+        <span><i class="fas fa-star me-1"></i>O'tish: {{ quiz.pass_score }}%</span>
+        {% if past_attempts %}<span><i class="fas fa-history me-1"></i>{{ past_attempts.count }} urinish</span>{% endif %}
+      </div>
+    </div>
+    <!-- Timer (shown only if time_limit set) -->
+    {% if quiz.time_limit %}
+    <div class="quiz-timer" id="quizTimer" data-seconds="{{ quiz.time_limit|multiply:60 }}">
+      <i class="fas fa-clock"></i>
+      <span id="timerDisplay">{{ quiz.time_limit }}:00</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <form method="post" id="quizForm">
+    {% csrf_token %}
+    {% for q in questions %}
+    <div class="question-card" style="margin-bottom:16px">
+      <div class="d-flex gap-3 mb-3 align-items-start">
+        <div style="width:30px;height:30px;min-width:30px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700">{{ forloop.counter }}</div>
+        <div class="question-text" style="margin-bottom:0;font-size:.975rem">{{ q.text }}</div>
+      </div>
+      <input type="hidden" name="q_{{ q.id }}" id="q_{{ q.id }}">
+      <div class="quiz-choices">
+        {% for c in q.choices.all %}
+        <div class="quiz-choice" onclick="selectQuiz('{{ q.id }}','{{ c.id }}',this)">
+          <div style="width:28px;height:28px;border:1.5px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;color:var(--text-muted)">{{ forloop.counter|letter }}</div>
+          <span style="font-size:.875rem">{{ c.text }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="d-flex gap-3 mt-4">
+      {% if quiz.lesson %}
+      <a href="{% url 'lesson_detail' quiz.lesson.id %}" class="btn btn-secondary btn-pill">
+        <i class="fas fa-arrow-left me-1"></i> Darsga
+      </a>
+      {% endif %}
+      <button type="submit" class="btn btn-primary btn-pill flex-grow-1">
+        <i class="fas fa-paper-plane me-1"></i> Javoblarni Tekshirish
+      </button>
+    </div>
+  </form>
+
+  <!-- Past attempts -->
+  {% if past_attempts %}
+  <div class="card mt-4">
+    <div class="card-body p-4">
+      <h6 class="fw-700 mb-3">Oldingi urinishlar</h6>
+      {% for att in past_attempts %}
+      <div class="d-flex justify-content-between align-items-center py-2 border-bottom text-sm" style="border-color:var(--border)!important">
+        <div class="text-muted text-xs">{{ att.completed_at|date:"d-M H:i" }}</div>
+        <div class="fw-600">{{ att.score }}/{{ att.total }}</div>
+        <span class="badge {% if att.passed %}badge-green{% else %}badge-red{% endif %} rounded-pill text-xs">
+          {{ att.percent }}%
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

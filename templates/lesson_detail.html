@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}{{ lesson.title }} — Maqsad Academy{% endblock %}
+{% block nav_lessons %}active{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:900px">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'lessons' %}" class="text-primary">Darslar</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'lessons' %}?subject={{ lesson.subject.id }}" class="text-primary">{{ lesson.subject.name }}</a></li>
+      <li class="breadcrumb-item active">{{ lesson.title }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+
+      <!-- Video -->
+      {% if embed_url %}
+      <div class="video-wrap mb-4">
+        <iframe src="{{ embed_url }}"
+                title="{{ lesson.title }}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen></iframe>
+      </div>
+      {% else %}
+      <div class="card mb-4" style="border-radius:16px;overflow:hidden">
+        <div class="d-flex align-items-center justify-content-center"
+             style="height:300px;background:linear-gradient(135deg,#4F46E5,#3B82F6);font-size:5rem">
+          {{ lesson.thumbnail_emoji }}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Title & Meta -->
+      <div class="mb-4">
+        <div class="d-flex gap-2 flex-wrap mb-2">
+          <span class="lesson-badge bg-{{ lesson.get_difficulty_color }} bg-opacity-10 text-{{ lesson.get_difficulty_color }}">
+            {{ lesson.get_difficulty_display }}
+          </span>
+          <span class="lesson-badge bg-secondary bg-opacity-10 text-secondary">
+            <i class="fas fa-clock me-1"></i>{{ lesson.duration }} daqiqa
+          </span>
+          <span class="lesson-badge text-white"
+                style="background:{% if lesson.subject.color == 'indigo' %}#4F46E5{% elif lesson.subject.color == 'orange' %}#F59E0B{% else %}#10B981{% endif %}">
+            {{ lesson.subject.icon }} {{ lesson.subject.name }}
+          </span>
+        </div>
+        <h2 class="fw-800 mb-3">{{ lesson.title }}</h2>
+        <p class="text-muted" style="line-height:1.8">{{ lesson.description }}</p>
+      </div>
+
+      <!-- Learning Objectives -->
+      {% if objectives %}
+      <div class="card mb-4">
+        <div class="card-body p-4">
+          <h5 class="fw-700 mb-3"><i class="fas fa-bullseye me-2 text-primary"></i>O'quv Maqsadlari</h5>
+          {% for obj in objectives %}
+          <div class="objective-item">
+            <div class="objective-num">{{ forloop.counter }}</div>
+            <span class="small">{{ obj }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <div class="card sticky-top" style="top:90px">
+        <div class="card-body p-4">
+          <h6 class="fw-700 mb-4">Darsingiz haqida</h6>
+
+          <div class="d-flex justify-content-between py-2 border-bottom">
+            <span class="text-muted small">Fan</span>
+            <span class="fw-600 small">{{ lesson.subject.icon }} {{ lesson.subject.name }}</span>
+          </div>
+          <div class="d-flex justify-content-between py-2 border-bottom">
+            <span class="text-muted small">Daraja</span>
+            <span class="badge bg-{{ lesson.get_difficulty_color }} bg-opacity-10 text-{{ lesson.get_difficulty_color }}">
+              {{ lesson.get_difficulty_display }}
+            </span>
+          </div>
+          <div class="d-flex justify-content-between py-2 border-bottom">
+            <span class="text-muted small">Davomiyligi</span>
+            <span class="fw-600 small">{{ lesson.duration }} daqiqa</span>
+          </div>
+          <div class="d-flex justify-content-between py-2 mb-4">
+            <span class="text-muted small">Quiz</span>
+            <span class="fw-600 small text-{% if has_quiz %}success{% else %}muted{% endif %}">
+              {% if has_quiz %}✅ Mavjud{% else %}—{% endif %}
+            </span>
+          </div>
+
+          {% if has_quiz %}
+          <a href="{% url 'quiz' lesson.id %}" class="btn btn-primary w-100 rounded-pill mb-2">
+            <i class="fas fa-pencil-alt me-2"></i>Quizni Boshlash
+          </a>
+          {% endif %}
+
+          <a href="{% url 'lessons' %}" class="btn btn-outline-secondary w-100 rounded-pill mb-2">
+            <i class="fas fa-th-large me-2"></i>Barcha Darslar
+          </a>
+
+          <a href="{% url 'mentor' %}" class="btn btn-outline-primary w-100 rounded-pill">
+            <i class="fas fa-robot me-2"></i>AI Mentor
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

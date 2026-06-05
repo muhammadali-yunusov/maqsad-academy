@@ -1,0 +1,1287 @@
+{% extends 'base.html' %}
+{% block title %}Maqsad Academy — AI bilan DTMga tayyorlaning{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block extra_css %}
+<link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+<style>
+
+/* ── GLOBAL ──────────────────────────────────────────────────────────── */
+.lp { font-family: 'Inter', sans-serif; color: #0F172A; }
+
+/* ── NAVBAR override for landing ─────────────────────────────────────── */
+.public-nav {
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  background: #fff;
+  display: flex; align-items: center;
+  position: relative; overflow: hidden;
+  padding: 100px 0 80px;
+}
+/* Subtle grid pattern */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(79,70,229,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,70,229,.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+/* Radial glow center-left */
+.hero::after {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(99,102,241,.1) 0%, transparent 65%);
+  top: 50%; left: 15%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.hero .container { position: relative; z-index: 1; }
+
+/* Badge */
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(79,70,229,.07);
+  border: 1px solid rgba(79,70,229,.18);
+  padding: 6px 16px; border-radius: 99px;
+  font-size: .78rem; font-weight: 600; color: #4F46E5;
+  margin-bottom: 24px;
+}
+.hero-badge-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #22c55e;
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:.5; transform:scale(.8); }
+}
+
+/* Heading */
+.hero-h1 {
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-weight: 900; line-height: 1.08;
+  letter-spacing: -.04em; color: #0F172A;
+  margin-bottom: 20px;
+}
+.hero-h1 .accent {
+  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 1.05rem; color: #475569; line-height: 1.75;
+  max-width: 480px; margin-bottom: 36px;
+}
+
+/* CTA buttons */
+.hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
+.btn-hero-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #4F46E5; color: #fff;
+  padding: 14px 28px; border-radius: 12px;
+  font-weight: 700; font-size: 1rem; text-decoration: none;
+  transition: all .2s; border: none;
+  box-shadow: 0 4px 20px rgba(79,70,229,.35);
+}
+.btn-hero-primary:hover { background: #4338CA; color: #fff; transform: translateY(-1px); box-shadow: 0 8px 28px rgba(79,70,229,.45); }
+.btn-hero-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: #334155;
+  padding: 14px 24px; border-radius: 12px;
+  font-weight: 600; font-size: 1rem; text-decoration: none;
+  border: 1.5px solid #E2E8F0; transition: all .2s;
+}
+.btn-hero-secondary:hover { border-color: #4F46E5; color: #4F46E5; background: rgba(79,70,229,.04); }
+
+/* Trust pills */
+.hero-trust { display: flex; flex-wrap: wrap; gap: 20px; }
+.hero-trust-item {
+  display: flex; align-items: center; gap: 7px;
+  font-size: .82rem; font-weight: 500; color: #64748B;
+}
+.hero-trust-item i { color: #22c55e; font-size: .85rem; }
+
+/* ── DASHBOARD MOCKUP ──────────────────────────────────────────────── */
+.app-mockup {
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  box-shadow: 0 40px 100px rgba(0,0,0,.12), 0 0 0 1px rgba(0,0,0,.03);
+  overflow: hidden;
+  transform: perspective(1200px) rotateY(-4deg) rotateX(2deg);
+  transition: transform .4s ease;
+}
+.app-mockup:hover { transform: perspective(1200px) rotateY(-1deg) rotateX(0deg); }
+
+.am-topbar {
+  background: #F8FAFC; border-bottom: 1px solid #E2E8F0;
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.am-dots { display: flex; gap: 5px; }
+.am-dots span { width: 10px; height: 10px; border-radius: 50%; }
+.am-dots span:nth-child(1) { background: #EF4444; }
+.am-dots span:nth-child(2) { background: #F59E0B; }
+.am-dots span:nth-child(3) { background: #22c55e; }
+.am-url {
+  flex: 1; background: #fff; border: 1px solid #E2E8F0;
+  border-radius: 6px; padding: 4px 12px;
+  font-size: .7rem; color: #94A3B8;
+  display: flex; align-items: center; gap: 6px;
+}
+.am-url i { font-size: .65rem; color: #22c55e; }
+
+.am-body { display: flex; }
+
+/* Mini sidebar */
+.am-sidebar {
+  width: 44px; background: #0F172A;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 0; gap: 14px; flex-shrink: 0;
+}
+.am-sidebar-logo {
+  width: 28px; height: 28px; background: #4F46E5;
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-size: .7rem; margin-bottom: 4px;
+}
+.am-sidebar-dot {
+  width: 20px; height: 20px; border-radius: 6px; background: rgba(255,255,255,.07);
+}
+.am-sidebar-dot.active { background: #4F46E5; }
+
+/* Main dashboard content */
+.am-content { flex: 1; padding: 14px; background: #F8FAFC; }
+
+.am-greeting {
+  font-size: .7rem; font-weight: 600; color: #334155; margin-bottom: 10px;
+}
+.am-greeting span { color: #4F46E5; }
+
+/* Stats row */
+.am-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+.am-stat {
+  background: #fff; border: 1px solid #E2E8F0;
+  border-radius: 10px; padding: 10px 12px;
+}
+.am-stat.am-stat-featured {
+  background: linear-gradient(135deg, #4F46E5, #7C3AED);
+  border-color: transparent; grid-column: span 2;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.am-stat-label { font-size: .58rem; font-weight: 600; color: #94A3B8; text-transform: uppercase; letter-spacing: .05em; }
+.am-stat-value { font-size: 1.4rem; font-weight: 900; color: #0F172A; line-height: 1; margin: 3px 0; }
+.am-stat-featured .am-stat-label { color: rgba(255,255,255,.6); }
+.am-stat-featured .am-stat-value { color: #fff; font-size: 1.8rem; }
+.am-stat-featured .am-stat-sub { color: rgba(255,255,255,.6); font-size: .62rem; }
+.am-stat-sub { font-size: .62rem; color: #94A3B8; }
+
+.am-progress-track { height: 3px; background: rgba(255,255,255,.2); border-radius: 99px; margin-top: 8px; }
+.am-progress-fill  { height: 100%; background: #fff; border-radius: 99px; }
+
+.am-bar-track { height: 4px; background: #E2E8F0; border-radius: 99px; margin-top: 4px; }
+.am-bar-fill  { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4F46E5, #7C3AED); }
+
+/* AI chip */
+.am-ai-chip {
+  background: rgba(79,70,229,.06); border: 1px solid rgba(79,70,229,.15);
+  border-radius: 8px; padding: 7px 10px;
+  display: flex; align-items: center; gap: 7px;
+  font-size: .62rem; font-weight: 500; color: #334155; margin-bottom: 7px;
+}
+.am-ai-avatar {
+  width: 18px; height: 18px; background: #4F46E5;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: .5rem; color: #fff; flex-shrink: 0;
+}
+.am-ai-text strong { color: #4F46E5; }
+
+/* Streak + path row */
+.am-bottom { display: flex; gap: 7px; }
+.am-streak {
+  background: #fff; border: 1px solid #E2E8F0; border-radius: 10px;
+  padding: 8px 12px; flex: 1;
+  display: flex; align-items: center; gap: 6px;
+  font-size: .62rem; font-weight: 700; color: #F59E0B;
+}
+.am-streak-num { font-size: 1rem; font-weight: 900; }
+.am-path {
+  background: #fff; border: 1px solid #E2E8F0; border-radius: 10px;
+  padding: 8px 12px; flex: 1;
+}
+.am-path-label { font-size: .55rem; color: #94A3B8; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.am-path-bar { height: 4px; background: #E2E8F0; border-radius: 99px; margin-top: 5px; }
+.am-path-fill { height: 100%; width: 65%; background: #22c55e; border-radius: 99px; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   STATS SECTION
+══════════════════════════════════════════════════════════════════════ */
+.stats-s {
+  background: #fff; padding: 72px 0;
+  border-top: 1px solid #F1F5F9; border-bottom: 1px solid #F1F5F9;
+}
+.stat-card-lp {
+  background: #F8FAFC; border: 1px solid #E2E8F0;
+  border-radius: 16px; padding: 28px 24px; text-align: center;
+  transition: all .2s;
+}
+.stat-card-lp:hover {
+  background: #fff; border-color: #C7D2FE;
+  box-shadow: 0 8px 24px rgba(79,70,229,.1); transform: translateY(-2px);
+}
+.stat-card-lp-num {
+  font-size: 2.4rem; font-weight: 900; letter-spacing: -.03em;
+  background: linear-gradient(135deg, #4F46E5, #7C3AED);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  line-height: 1; margin-bottom: 8px;
+}
+.stat-card-lp-label { font-size: .875rem; color: #64748B; font-weight: 500; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   HOW IT WORKS
+══════════════════════════════════════════════════════════════════════ */
+.hiw { background: #F8FAFC; padding: 96px 0; }
+.section-eyebrow {
+  font-size: .72rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: #4F46E5; margin-bottom: 10px;
+}
+.section-h2 {
+  font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 900;
+  letter-spacing: -.03em; color: #0F172A; line-height: 1.15; margin-bottom: 8px;
+}
+.section-sub { font-size: 1.05rem; color: #64748B; }
+
+.hiw-timeline {
+  position: relative; display: flex; align-items: flex-start;
+  gap: 0; margin-top: 56px;
+}
+/* connecting line */
+.hiw-timeline::before {
+  content: '';
+  position: absolute;
+  top: 20px; left: 20px; right: 20px; height: 2px;
+  background: linear-gradient(90deg, #4F46E5, #7C3AED, #4F46E5);
+  z-index: 0;
+}
+.hiw-step {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  text-align: center; position: relative; z-index: 1; padding: 0 8px;
+}
+.hiw-step-num {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, #4F46E5, #7C3AED);
+  color: #fff; font-weight: 800; font-size: .9rem;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 4px #F8FAFC, 0 0 0 6px rgba(79,70,229,.2);
+  margin-bottom: 16px; flex-shrink: 0;
+}
+.hiw-step-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: #fff; border: 1.5px solid #E2E8F0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .95rem; color: #4F46E5; margin: 0 auto 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.hiw-step-title { font-size: .82rem; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+.hiw-step-desc  { font-size: .72rem; color: #64748B; line-height: 1.5; }
+
+@media (max-width: 767px) {
+  .hiw-timeline { flex-direction: column; gap: 0; }
+  .hiw-timeline::before { display: none; }
+  .hiw-step { flex-direction: row; text-align: left; align-items: flex-start; gap: 16px; padding: 0; margin-bottom: 24px; }
+  .hiw-step-num { margin-bottom: 0; flex-shrink: 0; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   DASHBOARD PREVIEW
+══════════════════════════════════════════════════════════════════════ */
+.dash-preview { background: #0F172A; padding: 96px 0; }
+.dash-preview-window {
+  background: #1E293B; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.08);
+  overflow: hidden;
+  box-shadow: 0 60px 120px rgba(0,0,0,.5);
+  max-width: 900px; margin: 0 auto;
+}
+.dpw-topbar {
+  background: #0F172A; padding: 12px 20px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.dpw-dots { display: flex; gap: 6px; }
+.dpw-dots span { width: 11px; height: 11px; border-radius: 50%; }
+.dpw-dots span:nth-child(1) { background: #EF4444; }
+.dpw-dots span:nth-child(2) { background: #F59E0B; }
+.dpw-dots span:nth-child(3) { background: #22c55e; }
+.dpw-url {
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 6px; padding: 4px 14px;
+  font-size: .7rem; color: rgba(255,255,255,.4);
+  display: flex; align-items: center; gap: 6px;
+}
+.dpw-content { display: flex; }
+.dpw-sidebar {
+  width: 48px; background: #0F172A;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 16px 0; gap: 16px;
+  border-right: 1px solid rgba(255,255,255,.06);
+}
+.dpw-sidebar-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: rgba(255,255,255,.06);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .7rem; color: rgba(255,255,255,.4);
+}
+.dpw-sidebar-icon.active { background: #4F46E5; color: #fff; }
+.dpw-main { flex: 1; padding: 16px; }
+
+/* Dashboard preview cards */
+.dpw-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.dpw-card {
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07);
+  border-radius: 10px; padding: 12px;
+}
+.dpw-card-label { font-size: .55rem; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.dpw-card-value { font-size: 1.1rem; font-weight: 800; color: #fff; line-height: 1; }
+.dpw-card-sub   { font-size: .6rem; color: rgba(255,255,255,.4); margin-top: 2px; }
+.dpw-card.dpw-primary { background: linear-gradient(135deg, rgba(79,70,229,.4), rgba(124,58,237,.4)); border-color: rgba(79,70,229,.3); }
+
+.dpw-bar { height: 4px; background: rgba(255,255,255,.1); border-radius: 99px; margin-top: 8px; }
+.dpw-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4F46E5, #7C3AED); }
+.dpw-bar-green .dpw-bar-fill { background: #22c55e; }
+
+.dpw-section-title {
+  font-size: .6rem; font-weight: 700; color: rgba(255,255,255,.35);
+  text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px;
+}
+.dpw-lesson-list { display: flex; flex-direction: column; gap: 5px; }
+.dpw-lesson-item {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06);
+  border-radius: 8px; padding: 8px 12px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: .62rem; color: rgba(255,255,255,.7);
+}
+.dpw-lesson-icon {
+  width: 24px; height: 24px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .65rem; flex-shrink: 0;
+}
+.dpw-lesson-done { color: rgba(255,255,255,.3); }
+.dpw-lesson-done .dpw-lesson-icon { background: rgba(34,197,94,.15); color: #22c55e; }
+.dpw-lesson-active .dpw-lesson-icon { background: rgba(79,70,229,.25); color: #818CF8; }
+
+.dpw-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   FEATURES (3 large cards)
+══════════════════════════════════════════════════════════════════════ */
+.features-s { background: #fff; padding: 96px 0; }
+.feature-card-lg {
+  border: 1px solid #E2E8F0; border-radius: 20px;
+  padding: 36px; display: flex; gap: 28px; align-items: flex-start;
+  margin-bottom: 16px; transition: all .2s; background: #fff;
+}
+.feature-card-lg:hover {
+  border-color: #C7D2FE;
+  box-shadow: 0 12px 40px rgba(79,70,229,.1);
+  transform: translateY(-2px);
+}
+.feature-card-lg:last-child { margin-bottom: 0; }
+.fc-icon {
+  width: 56px; height: 56px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; flex-shrink: 0;
+}
+.fc-body h3 { font-size: 1.2rem; font-weight: 800; color: #0F172A; margin-bottom: 8px; letter-spacing: -.02em; }
+.fc-body p  { font-size: .9rem; color: #64748B; line-height: 1.75; margin: 0; }
+.fc-arrow {
+  margin-left: auto; width: 32px; height: 32px;
+  border-radius: 8px; background: #F8FAFC; border: 1px solid #E2E8F0;
+  display: flex; align-items: center; justify-content: center;
+  color: #94A3B8; font-size: .8rem; flex-shrink: 0; align-self: center;
+  transition: all .2s;
+}
+.feature-card-lg:hover .fc-arrow { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+
+@media (max-width: 576px) {
+  .feature-card-lg { flex-direction: column; gap: 16px; }
+  .fc-arrow { display: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   LEARNING JOURNEY
+══════════════════════════════════════════════════════════════════════ */
+.journey-s { background: #F8FAFC; padding: 96px 0; }
+.journey-roadmap { max-width: 560px; margin: 56px auto 0; }
+.journey-step {
+  display: flex; gap: 20px; align-items: flex-start;
+  margin-bottom: 8px;
+}
+.journey-step-left {
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+}
+.journey-dot {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; font-weight: 800; flex-shrink: 0;
+  border: 2px solid;
+}
+.journey-dot.done    { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+.journey-dot.current { background: #fff; border-color: #4F46E5; color: #4F46E5; box-shadow: 0 0 0 4px rgba(79,70,229,.15); }
+.journey-dot.locked  { background: #F1F5F9; border-color: #E2E8F0; color: #94A3B8; }
+.journey-line { width: 2px; flex: 1; min-height: 32px; }
+.journey-line.done   { background: #4F46E5; }
+.journey-line.dashed { background: repeating-linear-gradient(180deg, #CBD5E1 0, #CBD5E1 4px, transparent 4px, transparent 8px); }
+.journey-content {
+  flex: 1; padding: 4px 0 28px;
+}
+.journey-label {
+  font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+  margin-bottom: 4px;
+}
+.journey-label.done    { color: #4F46E5; }
+.journey-label.current { color: #4F46E5; }
+.journey-label.locked  { color: #94A3B8; }
+.journey-title { font-size: 1rem; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+.journey-desc  { font-size: .82rem; color: #64748B; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   ACHIEVEMENTS SHOWCASE
+══════════════════════════════════════════════════════════════════════ */
+.ach-s { background: #fff; padding: 96px 0; }
+.ach-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  margin-top: 48px;
+}
+@media (max-width: 767px) { .ach-grid { grid-template-columns: repeat(2, 1fr); } }
+.ach-card {
+  border: 1px solid #E2E8F0; border-radius: 16px;
+  padding: 24px 16px; text-align: center;
+  transition: all .2s; background: #fff;
+}
+.ach-card:hover {
+  border-color: #C7D2FE;
+  box-shadow: 0 8px 24px rgba(79,70,229,.1);
+  transform: translateY(-3px);
+}
+.ach-card-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; margin: 0 auto 12px;
+}
+.ach-card-name { font-size: .875rem; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+.ach-card-desc { font-size: .75rem; color: #64748B; }
+.ach-card-pts  {
+  display: inline-block; margin-top: 10px;
+  background: rgba(79,70,229,.07); color: #4F46E5;
+  font-size: .68rem; font-weight: 700; padding: 3px 10px; border-radius: 99px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   TESTIMONIALS
+══════════════════════════════════════════════════════════════════════ */
+.test-s { background: #F8FAFC; padding: 96px 0; }
+.test-card {
+  background: #fff; border: 1px solid #E2E8F0;
+  border-radius: 20px; padding: 28px;
+  height: 100%;
+}
+.test-stars { color: #F59E0B; font-size: .85rem; margin-bottom: 16px; }
+.test-text {
+  font-size: .9rem; color: #334155; line-height: 1.8;
+  font-style: italic; margin-bottom: 20px;
+  border-left: 3px solid #E0E7FF; padding-left: 14px;
+}
+.test-author { display: flex; align-items: center; gap: 12px; }
+.test-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, #4F46E5, #7C3AED);
+  color: #fff; font-weight: 800; font-size: .85rem;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.test-name { font-size: .875rem; font-weight: 700; color: #0F172A; }
+.test-role { font-size: .75rem; color: #64748B; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   FAQ
+══════════════════════════════════════════════════════════════════════ */
+.faq-s { background: #fff; padding: 96px 0; }
+.faq-item {
+  border-bottom: 1px solid #F1F5F9;
+}
+.faq-summary {
+  padding: 18px 0; cursor: pointer; list-style: none;
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: 600; font-size: .925rem; color: #0F172A;
+}
+.faq-summary::-webkit-details-marker { display: none; }
+.faq-summary .faq-icon { color: #94A3B8; font-size: .8rem; transition: transform .25s; }
+details[open] .faq-icon { transform: rotate(45deg); color: #4F46E5; }
+details[open] .faq-summary { color: #4F46E5; }
+.faq-answer { padding: 0 0 18px; font-size: .875rem; color: #64748B; line-height: 1.8; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   FINAL CTA
+══════════════════════════════════════════════════════════════════════ */
+.cta-s {
+  background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 40%, #312E81 100%);
+  padding: 96px 0; position: relative; overflow: hidden;
+}
+.cta-s::before {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(99,102,241,.25) 0%, transparent 65%);
+  top: 50%; right: -100px; transform: translateY(-50%);
+  pointer-events: none;
+}
+.cta-s .container { position: relative; z-index: 1; }
+.cta-h2 {
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 900;
+  color: #fff; letter-spacing: -.03em; line-height: 1.15; margin-bottom: 14px;
+}
+.cta-sub { font-size: 1.05rem; color: rgba(255,255,255,.6); margin-bottom: 36px; max-width: 480px; margin-left: auto; margin-right: auto; }
+.cta-btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #fff; color: #4F46E5; padding: 14px 32px;
+  border-radius: 12px; font-weight: 800; font-size: 1rem;
+  text-decoration: none; transition: all .2s;
+}
+.cta-btn-primary:hover { background: #F1F5F9; color: #4F46E5; box-shadow: 0 8px 30px rgba(0,0,0,.3); transform: translateY(-1px); }
+.cta-btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1.5px solid rgba(255,255,255,.25); color: rgba(255,255,255,.8);
+  padding: 14px 28px; border-radius: 12px; font-weight: 600; font-size: 1rem;
+  text-decoration: none; transition: all .2s;
+}
+.cta-btn-secondary:hover { border-color: rgba(255,255,255,.5); color: #fff; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════════════════════════════════ */
+.lp-footer2 { background: #0F172A; padding: 56px 0 28px; }
+.lp-footer2-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 10px;
+}
+.lp-footer2-brand-icon {
+  width: 32px; height: 32px; background: #4F46E5;
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-size: .9rem;
+}
+.lp-footer2-tagline { font-size: .8rem; color: rgba(255,255,255,.35); }
+.lp-footer2-col h6 {
+  font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: rgba(255,255,255,.35); margin-bottom: 16px;
+}
+.lp-footer2-col a {
+  display: block; font-size: .82rem; color: rgba(255,255,255,.55);
+  margin-bottom: 10px; text-decoration: none; transition: color .15s;
+}
+.lp-footer2-col a:hover { color: #fff; }
+.lp-footer2-divider { border-color: rgba(255,255,255,.07); margin: 32px 0 20px; }
+.lp-footer2-bottom {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  font-size: .78rem; color: rgba(255,255,255,.3);
+}
+.lp-footer2-social { display: flex; gap: 10px; }
+.lp-footer2-social a {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08);
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,.5); font-size: .85rem; text-decoration: none;
+  transition: all .15s;
+}
+.lp-footer2-social a:hover { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lp">
+
+<!-- ════════════════════════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+
+      <!-- Left: Copy -->
+      <div class="col-lg-5">
+        <div class="hero-badge" data-aos="fade-up">
+          <div class="hero-badge-dot"></div>
+          AI-Powered DTM Preparation Platform
+        </div>
+        <h1 class="hero-h1" data-aos="fade-up" data-aos-delay="60">
+          DTM natijangizni <span class="accent">maksimal darajaga</span> olib chiqing
+        </h1>
+        <p class="hero-sub" data-aos="fade-up" data-aos-delay="120">
+          Diagnostik test topshiring, AI yordamida zaif fanlaringizni aniqlang,
+          shaxsiy o'quv yo'liga ega bo'ling va maqsadli tayyorgarlikni boshlang.
+        </p>
+        <div class="hero-ctas" data-aos="fade-up" data-aos-delay="180">
+          <a href="{% url 'register' %}" class="btn-hero-primary">
+            Bepul Boshlash <i class="fas fa-arrow-right ms-1"></i>
+          </a>
+          <a href="{% url 'login' %}" class="btn-hero-secondary">
+            <i class="fas fa-play me-1"></i> Demo Ko'rish
+          </a>
+        </div>
+        <div class="hero-trust" data-aos="fade-up" data-aos-delay="220">
+          <div class="hero-trust-item"><i class="fas fa-check-circle"></i> AI Tahlil</div>
+          <div class="hero-trust-item"><i class="fas fa-check-circle"></i> Shaxsiy Reja</div>
+          <div class="hero-trust-item"><i class="fas fa-check-circle"></i> AI Mentor</div>
+          <div class="hero-trust-item"><i class="fas fa-check-circle"></i> DTM Fokus</div>
+        </div>
+      </div>
+
+      <!-- Right: App mockup -->
+      <div class="col-lg-7 d-none d-lg-block" data-aos="fade-left" data-aos-delay="200">
+        <div class="app-mockup">
+          <!-- Browser chrome -->
+          <div class="am-topbar">
+            <div class="am-dots"><span></span><span></span><span></span></div>
+            <div class="am-url">
+              <i class="fas fa-lock"></i>
+              app.maqsad.uz/dashboard
+            </div>
+          </div>
+          <!-- Content -->
+          <div class="am-body">
+            <!-- Sidebar -->
+            <div class="am-sidebar">
+              <div class="am-sidebar-logo">🎓</div>
+              <div class="am-sidebar-dot active"></div>
+              <div class="am-sidebar-dot"></div>
+              <div class="am-sidebar-dot"></div>
+              <div class="am-sidebar-dot"></div>
+              <div class="am-sidebar-dot"></div>
+            </div>
+            <!-- Main -->
+            <div class="am-content">
+              <div class="am-greeting">Assalomu alaykum, <span>Aziz!</span> 👋</div>
+              <!-- Stats -->
+              <div class="am-stats">
+                <!-- DTM featured -->
+                <div class="am-stat am-stat-featured">
+                  <div>
+                    <div class="am-stat-label">Taxminiy DTM ball</div>
+                    <div class="am-stat-value">142</div>
+                    <div class="am-stat-sub">/ 189 ball</div>
+                    <div class="am-progress-track mt-2" style="max-width:120px">
+                      <div class="am-progress-fill" style="width:75%"></div>
+                    </div>
+                  </div>
+                  <div style="text-align:right">
+                    <div style="font-size:.55rem;color:rgba(255,255,255,.5);margin-bottom:4px">O'sish</div>
+                    <div style="font-size:1rem;font-weight:800;color:#4ade80">+12</div>
+                    <div style="font-size:.55rem;color:rgba(255,255,255,.4)">bu hafta</div>
+                  </div>
+                </div>
+                <!-- Progress -->
+                <div class="am-stat">
+                  <div class="am-stat-label">Kurs progressi</div>
+                  <div class="am-stat-value">72%</div>
+                  <div class="am-bar-track"><div class="am-bar-fill" style="width:72%"></div></div>
+                </div>
+                <!-- Weekly goal -->
+                <div class="am-stat">
+                  <div class="am-stat-label">Haftalik maqsad</div>
+                  <div class="am-stat-value" style="font-size:1.1rem">4 <span style="font-size:.7rem;color:#94A3B8;font-weight:500">/ 5</span></div>
+                  <div class="am-stat-sub">Darslar</div>
+                  <div class="am-bar-track"><div class="am-bar-fill" style="width:80%"></div></div>
+                </div>
+              </div>
+              <!-- AI chip -->
+              <div class="am-ai-chip">
+                <div class="am-ai-avatar"><i class="fas fa-robot"></i></div>
+                <div><strong>AI:</strong> Tarix faniga e'tibor qarating — 42% ball</div>
+              </div>
+              <!-- Bottom: streak + path -->
+              <div class="am-bottom">
+                <div class="am-streak">
+                  <i class="fas fa-fire" style="color:#F59E0B"></i>
+                  <div>
+                    <div class="am-streak-num">12</div>
+                    <div style="font-size:.55rem;color:#94A3B8;font-weight:500">kun seriya</div>
+                  </div>
+                </div>
+                <div class="am-path">
+                  <div class="am-path-label">O'quv Rejam</div>
+                  <div style="font-size:.62rem;color:#334155;font-weight:600;margin-top:2px">8 / 12 qadam</div>
+                  <div class="am-path-bar"><div class="am-path-fill"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     SOCIAL PROOF — STATS
+════════════════════════════════════════════════════════════════════ -->
+<section class="stats-s">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-6 col-md-3" data-aos="fade-up">
+        <div class="stat-card-lp">
+          <div class="stat-card-lp-num" data-counter="1000" data-suffix="+">0</div>
+          <div class="stat-card-lp-label">Faol Talaba</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="60">
+        <div class="stat-card-lp">
+          <div class="stat-card-lp-num" data-counter="5000" data-suffix="+">0</div>
+          <div class="stat-card-lp-label">Yechilgan Test</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="120">
+        <div class="stat-card-lp">
+          <div class="stat-card-lp-num" data-counter="100" data-suffix="+">0</div>
+          <div class="stat-card-lp-label">Video Dars</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="180">
+        <div class="stat-card-lp">
+          <div class="stat-card-lp-num" data-counter="87" data-suffix="%">0</div>
+          <div class="stat-card-lp-label">O'rtacha Progress</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     HOW IT WORKS
+════════════════════════════════════════════════════════════════════ -->
+<section class="hiw">
+  <div class="container">
+    <div class="text-center mb-0" data-aos="fade-up">
+      <div class="section-eyebrow">Jarayon</div>
+      <h2 class="section-h2">O'qishning aqlli yo'li</h2>
+      <p class="section-sub">Bir necha qadamda natijaga erishing</p>
+    </div>
+    <div class="hiw-timeline">
+      <div class="hiw-step" data-aos="fade-up" data-aos-delay="0">
+        <div class="hiw-step-num">1</div>
+        <div class="hiw-step-icon"><i class="fas fa-clipboard-list"></i></div>
+        <div class="hiw-step-title">Diagnostik Test</div>
+        <div class="hiw-step-desc">Bilim darajangiz aniqlanadi</div>
+      </div>
+      <div class="hiw-step" data-aos="fade-up" data-aos-delay="60">
+        <div class="hiw-step-num">2</div>
+        <div class="hiw-step-icon"><i class="fas fa-brain"></i></div>
+        <div class="hiw-step-title">AI Tahlil</div>
+        <div class="hiw-step-desc">Kuchli va zaif tomonlar topiladi</div>
+      </div>
+      <div class="hiw-step" data-aos="fade-up" data-aos-delay="120">
+        <div class="hiw-step-num">3</div>
+        <div class="hiw-step-icon"><i class="fas fa-route"></i></div>
+        <div class="hiw-step-title">Shaxsiy Reja</div>
+        <div class="hiw-step-desc">Individual o'quv yo'li yaratiladi</div>
+      </div>
+      <div class="hiw-step" data-aos="fade-up" data-aos-delay="180">
+        <div class="hiw-step-num">4</div>
+        <div class="hiw-step-icon"><i class="fas fa-play-circle"></i></div>
+        <div class="hiw-step-title">Darslar va Quizlar</div>
+        <div class="hiw-step-desc">Bosqichma-bosqich o'rganish</div>
+      </div>
+      <div class="hiw-step" data-aos="fade-up" data-aos-delay="240">
+        <div class="hiw-step-num">5</div>
+        <div class="hiw-step-icon"><i class="fas fa-robot"></i></div>
+        <div class="hiw-step-title">AI Mentor</div>
+        <div class="hiw-step-desc">24/7 yordam va tushuntirish</div>
+      </div>
+      <div class="hiw-step" data-aos="fade-up" data-aos-delay="300">
+        <div class="hiw-step-num">6</div>
+        <div class="hiw-step-icon"><i class="fas fa-graduation-cap"></i></div>
+        <div class="hiw-step-title">DTM Muvaffaqiyati</div>
+        <div class="hiw-step-desc">Ko'rsatkichlaringizni oshiring</div>
+      </div>
+    </div>
+    <div class="text-center mt-5" data-aos="fade-up">
+      <a href="{% url 'register' %}" class="btn-hero-primary" style="display:inline-flex">
+        Hoziroq Boshlash <i class="fas fa-arrow-right ms-2"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     DASHBOARD PREVIEW
+════════════════════════════════════════════════════════════════════ -->
+<section class="dash-preview">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <div class="section-eyebrow" style="color:rgba(255,255,255,.5)">Platforma</div>
+      <h2 class="section-h2" style="color:#fff">Barcha o'quv jarayoni bir joyda</h2>
+      <p class="section-sub" style="color:rgba(255,255,255,.5)">Real vaqtda progress, AI tavsiyalar va shaxsiy dashboard</p>
+    </div>
+    <div class="dash-preview-window" data-aos="zoom-in" data-aos-delay="100">
+      <!-- Browser topbar -->
+      <div class="dpw-topbar">
+        <div class="dpw-dots"><span></span><span></span><span></span></div>
+        <div class="dpw-url"><i class="fas fa-lock" style="color:#22c55e;font-size:.6rem"></i> app.maqsad.uz/dashboard</div>
+      </div>
+      <div class="dpw-content">
+        <!-- Sidebar -->
+        <div class="dpw-sidebar">
+          <div class="dpw-sidebar-icon active"><i class="fas fa-th-large"></i></div>
+          <div class="dpw-sidebar-icon"><i class="fas fa-book-open"></i></div>
+          <div class="dpw-sidebar-icon"><i class="fas fa-route"></i></div>
+          <div class="dpw-sidebar-icon"><i class="fas fa-clipboard-list"></i></div>
+          <div class="dpw-sidebar-icon"><i class="fas fa-robot"></i></div>
+          <div class="dpw-sidebar-icon"><i class="fas fa-trophy"></i></div>
+          <div class="dpw-sidebar-icon"><i class="fas fa-ranking-star"></i></div>
+        </div>
+        <!-- Main content -->
+        <div class="dpw-main">
+          <!-- Stats row -->
+          <div class="dpw-row mb-2">
+            <div class="dpw-card dpw-primary">
+              <div class="dpw-card-label">DTM Bashorat</div>
+              <div class="dpw-card-value" style="font-size:1.6rem">142</div>
+              <div class="dpw-card-sub">/ 189 ball</div>
+              <div class="dpw-bar"><div class="dpw-bar-fill" style="width:75%"></div></div>
+            </div>
+            <div class="dpw-card">
+              <div class="dpw-card-label">Darslar</div>
+              <div class="dpw-card-value">8</div>
+              <div class="dpw-card-sub">yakunlangan</div>
+            </div>
+            <div class="dpw-card">
+              <div class="dpw-card-label">Quizlar</div>
+              <div class="dpw-card-value">5</div>
+              <div class="dpw-card-sub dpw-bar-green">
+                <div class="dpw-bar" style="margin-top:6px"><div class="dpw-bar-fill" style="width:80%;background:#22c55e"></div></div>
+              </div>
+            </div>
+            <div class="dpw-card">
+              <div class="dpw-card-label">Seriya</div>
+              <div class="dpw-card-value" style="color:#F59E0B">12</div>
+              <div class="dpw-card-sub">kun ketma-ket</div>
+            </div>
+          </div>
+          <!-- Second row -->
+          <div class="dpw-row2">
+            <!-- Lesson list -->
+            <div>
+              <div class="dpw-section-title">Tavsiya etilgan darslar</div>
+              <div class="dpw-lesson-list">
+                <div class="dpw-lesson-item dpw-lesson-done">
+                  <div class="dpw-lesson-icon"><i class="fas fa-check"></i></div>
+                  <div>Temuriylar davri</div>
+                  <span style="margin-left:auto;font-size:.55rem;color:rgba(255,255,255,.3)">35 min</span>
+                </div>
+                <div class="dpw-lesson-item dpw-lesson-active">
+                  <div class="dpw-lesson-icon"><i class="fas fa-play"></i></div>
+                  <div>Jadidchilik harakati</div>
+                  <span style="margin-left:auto;font-size:.55rem;color:#818CF8">Joriy</span>
+                </div>
+                <div class="dpw-lesson-item" style="opacity:.4">
+                  <div class="dpw-lesson-icon" style="background:rgba(255,255,255,.04)"><i class="fas fa-lock" style="color:rgba(255,255,255,.3)"></i></div>
+                  <div>Algebra asoslari</div>
+                </div>
+              </div>
+            </div>
+            <!-- Achievements + AI -->
+            <div>
+              <div class="dpw-section-title">So'nggi yutuqlar</div>
+              <div style="display:flex;gap:6px;margin-bottom:10px">
+                <div style="width:32px;height:32px;border-radius:8px;background:rgba(245,158,11,.15);display:flex;align-items:center;justify-content:center;font-size:.85rem">🏆</div>
+                <div style="width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,.15);display:flex;align-items:center;justify-content:center;font-size:.85rem">📖</div>
+                <div style="width:32px;height:32px;border-radius:8px;background:rgba(79,70,229,.15);display:flex;align-items:center;justify-content:center;font-size:.85rem">✅</div>
+                <div style="width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:.7rem;color:rgba(255,255,255,.3)">+7</div>
+              </div>
+              <div class="dpw-section-title">AI Mentor</div>
+              <div style="background:rgba(79,70,229,.12);border:1px solid rgba(79,70,229,.2);border-radius:8px;padding:8px 10px">
+                <div style="font-size:.58rem;color:rgba(255,255,255,.5);margin-bottom:4px">AI Mentor</div>
+                <div style="font-size:.62rem;color:rgba(255,255,255,.75)">Tarix fanidagi zaif mavzular bo'yicha ko'proq mashq qiling...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     FEATURES (3 large cards)
+════════════════════════════════════════════════════════════════════ -->
+<section class="features-s">
+  <div class="container">
+    <div class="row align-items-start g-5">
+      <div class="col-lg-4" data-aos="fade-right">
+        <div class="section-eyebrow">Asosiy imkoniyatlar</div>
+        <h2 class="section-h2">Nima uchun Maqsad Academy?</h2>
+        <p class="section-sub mt-2">Faqat video darslar emas — to'liq o'quv tizimi.</p>
+      </div>
+      <div class="col-lg-8">
+        <div data-aos="fade-up">
+          <div class="feature-card-lg">
+            <div class="fc-icon" style="background:rgba(79,70,229,.08)">
+              <i class="fas fa-brain" style="color:#4F46E5"></i>
+            </div>
+            <div class="fc-body">
+              <h3>AI Diagnostik Tahlil</h3>
+              <p>15 ta savollik test yordamida AI bilim darajangizni baholaydi, qaysi fanlar zaifligini aniqlab, 189 ballik DTM shkalasida bashorat beradi.</p>
+            </div>
+            <a href="{% url 'register' %}" class="fc-arrow"><i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+        <div data-aos="fade-up" data-aos-delay="80">
+          <div class="feature-card-lg">
+            <div class="fc-icon" style="background:rgba(16,185,129,.08)">
+              <i class="fas fa-route" style="color:#10B981"></i>
+            </div>
+            <div class="fc-body">
+              <h3>Shaxsiy O'quv Yo'li</h3>
+              <p>Natijalaringiz asosida AI avtomatik 14 kunlik individual reja tuzadi. Har bir qadam oldingi natijaga bog'liq — ortiqcha emas, kam emas.</p>
+            </div>
+            <a href="{% url 'register' %}" class="fc-arrow"><i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+        <div data-aos="fade-up" data-aos-delay="160">
+          <div class="feature-card-lg">
+            <div class="fc-icon" style="background:rgba(245,158,11,.08)">
+              <i class="fas fa-robot" style="color:#F59E0B"></i>
+            </div>
+            <div class="fc-body">
+              <h3>AI Mentor — 24/7</h3>
+              <p>Istalgan vaqt savol bering. AI mentor Matematika, Tarix, Ona tili bo'yicha tushunarli va qadam-baqadam tushuntirma beradi.</p>
+            </div>
+            <a href="{% url 'register' %}" class="fc-arrow"><i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     LEARNING JOURNEY
+════════════════════════════════════════════════════════════════════ -->
+<section class="journey-s">
+  <div class="container">
+    <div class="text-center" data-aos="fade-up">
+      <div class="section-eyebrow">Yo'l</div>
+      <h2 class="section-h2">O'quvchi sayohati</h2>
+      <p class="section-sub">Ro'yxatdan o'tishdan DTM muvaffaqiyatigacha</p>
+    </div>
+    <div class="journey-roadmap">
+      <div class="journey-step" data-aos="fade-up" data-aos-delay="0">
+        <div class="journey-step-left">
+          <div class="journey-dot done"><i class="fas fa-check" style="font-size:.7rem"></i></div>
+          <div class="journey-line done"></div>
+        </div>
+        <div class="journey-content">
+          <div class="journey-label done">1-qadam</div>
+          <div class="journey-title">Ro'yxatdan o'tish</div>
+          <div class="journey-desc">2 daqiqa. Hech qanday kredit karta shart emas.</div>
+        </div>
+      </div>
+      <div class="journey-step" data-aos="fade-up" data-aos-delay="60">
+        <div class="journey-step-left">
+          <div class="journey-dot done"><i class="fas fa-check" style="font-size:.7rem"></i></div>
+          <div class="journey-line done"></div>
+        </div>
+        <div class="journey-content">
+          <div class="journey-label done">2-qadam</div>
+          <div class="journey-title">Diagnostik Test</div>
+          <div class="journey-desc">15 savol, 7 daqiqa, 3 fan — DTM ball bashorati tayyor.</div>
+        </div>
+      </div>
+      <div class="journey-step" data-aos="fade-up" data-aos-delay="120">
+        <div class="journey-step-left">
+          <div class="journey-dot current">3</div>
+          <div class="journey-line dashed"></div>
+        </div>
+        <div class="journey-content">
+          <div class="journey-label current">Joriy qadam</div>
+          <div class="journey-title">AI Shaxsiy Reja</div>
+          <div class="journey-desc">14 kunlik individual o'quv yo'li avtomatik yaratiladi.</div>
+        </div>
+      </div>
+      <div class="journey-step" data-aos="fade-up" data-aos-delay="180">
+        <div class="journey-step-left">
+          <div class="journey-dot locked">4</div>
+          <div class="journey-line dashed"></div>
+        </div>
+        <div class="journey-content">
+          <div class="journey-label locked">4-qadam</div>
+          <div class="journey-title">Darslar va Quizlar</div>
+          <div class="journey-desc">Video darslar → interaktiv quizlar → xatolik tahlili.</div>
+        </div>
+      </div>
+      <div class="journey-step" data-aos="fade-up" data-aos-delay="240">
+        <div class="journey-step-left">
+          <div class="journey-dot locked">5</div>
+          <div class="journey-line dashed"></div>
+        </div>
+        <div class="journey-content">
+          <div class="journey-label locked">5-qadam</div>
+          <div class="journey-title">AI Mentor va Streak</div>
+          <div class="journey-desc">Har kuni o'qing, streak to'plang, AI dan savol so'rang.</div>
+        </div>
+      </div>
+      <div class="journey-step" data-aos="fade-up" data-aos-delay="300">
+        <div class="journey-step-left">
+          <div class="journey-dot locked" style="background:linear-gradient(135deg,#F59E0B,#EF4444);border-color:#F59E0B;color:#fff">
+            <i class="fas fa-trophy" style="font-size:.7rem"></i>
+          </div>
+        </div>
+        <div class="journey-content">
+          <div class="journey-label" style="color:#F59E0B">Maqsad</div>
+          <div class="journey-title">DTM Muvaffaqiyati</div>
+          <div class="journey-desc">Maqsad universitetingizga qabul.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     ACHIEVEMENTS
+════════════════════════════════════════════════════════════════════ -->
+<section class="ach-s">
+  <div class="container">
+    <div class="text-center" data-aos="fade-up">
+      <div class="section-eyebrow">Gamifikatsiya</div>
+      <h2 class="section-h2">O'qib, yutuq qozon</h2>
+      <p class="section-sub">Har bir yutuq — qo'shimcha motivatsiya</p>
+    </div>
+    <div class="ach-grid">
+      <div class="ach-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="ach-card-icon" style="background:rgba(245,158,11,.1)"><i class="fas fa-trophy" style="color:#F59E0B;font-size:1.3rem"></i></div>
+        <div class="ach-card-name">Birinchi Test</div>
+        <div class="ach-card-desc">Diagnostik testni muvaffaqiyatli yakunladingiz</div>
+        <div class="ach-card-pts">20 ball</div>
+      </div>
+      <div class="ach-card" data-aos="fade-up" data-aos-delay="60">
+        <div class="ach-card-icon" style="background:rgba(79,70,229,.1)"><i class="fas fa-star" style="color:#4F46E5;font-size:1.3rem"></i></div>
+        <div class="ach-card-name">Quiz Ustasi</div>
+        <div class="ach-card-desc">Quizda 100% natija qo'lga kiritildi</div>
+        <div class="ach-card-pts">30 ball</div>
+      </div>
+      <div class="ach-card" data-aos="fade-up" data-aos-delay="120">
+        <div class="ach-card-icon" style="background:rgba(239,68,68,.1)"><i class="fas fa-fire" style="color:#EF4444;font-size:1.3rem"></i></div>
+        <div class="ach-card-name">7 Kunlik Seriya</div>
+        <div class="ach-card-desc">7 kun ketma-ket o'qidingiz</div>
+        <div class="ach-card-pts">50 ball</div>
+      </div>
+      <div class="ach-card" data-aos="fade-up" data-aos-delay="180">
+        <div class="ach-card-icon" style="background:rgba(16,185,129,.1)"><i class="fas fa-book-open" style="color:#10B981;font-size:1.3rem"></i></div>
+        <div class="ach-card-name">10 Dars</div>
+        <div class="ach-card-desc">10 ta darsni muvaffaqiyatli tugatdingiz</div>
+        <div class="ach-card-pts">50 ball</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     TESTIMONIALS
+════════════════════════════════════════════════════════════════════ -->
+<section class="test-s">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <div class="section-eyebrow">Talabalar fikri</div>
+      <h2 class="section-h2">Natijalar o'z-o'zidan gapiradi</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="0">
+        <div class="test-card">
+          <div class="test-stars">★★★★★</div>
+          <div class="test-text">"Maqsad Academy yordamida tarix fanidagi kamchiliklarimni aniqladim. 2 oyda DTM balim 48 dan 112 ga ko'tarildi. AI mentor har doim yordamda."</div>
+          <div class="test-author">
+            <div class="test-avatar">AK</div>
+            <div>
+              <div class="test-name">Aziza Karimova</div>
+              <div class="test-role">Maqsad: TDTU, Toshkent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="80">
+        <div class="test-card">
+          <div class="test-stars">★★★★★</div>
+          <div class="test-text">"Diagnostik test kerakli narsani ko'rsatdi — matematikada zaif ekanim. Shaxsiy reja bilan 3 haftada sezilarli o'sish ko'rdim."</div>
+          <div class="test-author">
+            <div class="test-avatar" style="background:linear-gradient(135deg,#10B981,#059669)">BT</div>
+            <div>
+              <div class="test-name">Bobur Toshmatov</div>
+              <div class="test-role">Maqsad: NUUz, Toshkent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="160">
+        <div class="test-card">
+          <div class="test-stars">★★★★★</div>
+          <div class="test-text">"AI mentor quizdan keyin xatolarimni tushuntirdi. Endi ona tili bo'yicha qo'rqmayman. Interfeys juda qulay va chiroyli."</div>
+          <div class="test-author">
+            <div class="test-avatar" style="background:linear-gradient(135deg,#F59E0B,#EF4444)">DY</div>
+            <div>
+              <div class="test-name">Dilnoza Yusupova</div>
+              <div class="test-role">Maqsad: ToshDTU, Toshkent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     FAQ
+════════════════════════════════════════════════════════════════════ -->
+<section class="faq-s">
+  <div class="container" style="max-width:680px">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <div class="section-eyebrow">FAQ</div>
+      <h2 class="section-h2">Ko'p so'raladigan savollar</h2>
+    </div>
+    <div data-aos="fade-up" data-aos-delay="80">
+      <div class="faq-item">
+        <details>
+          <summary class="faq-summary">Maqsad Academy nima? <i class="fas fa-plus faq-icon"></i></summary>
+          <div class="faq-answer">Maqsad Academy — O'zbekiston talabalari uchun AI asosidagi DTM tayyorgarlik platformasi. Diagnostik test, shaxsiy o'quv yo'li, video darslar, interaktiv quizlar va AI mentor bir joyda.</div>
+        </details>
+      </div>
+      <div class="faq-item">
+        <details>
+          <summary class="faq-summary">Diagnostik test qanday ishlaydi? <i class="fas fa-plus faq-icon"></i></summary>
+          <div class="faq-answer">15 ta savoldan iborat test Matematika, Tarix va Ona tili bo'yicha bilim darajangizni o'lchaydi. Test 7 daqiqa davom etadi. Natijada AI sizning kuchli va zaif tomonlaringizni ko'rsatib, DTM ballini bashorat qiladi.</div>
+        </details>
+      </div>
+      <div class="faq-item">
+        <details>
+          <summary class="faq-summary">AI Mentor nima qiladi? <i class="fas fa-plus faq-icon"></i></summary>
+          <div class="faq-answer">AI Mentor Matematika, Tarix va Ona tili bo'yicha istalgan savolga javob beradi. Savolni oddiy tilda yozing — mentor qadam-baqadam, misol bilan tushuntiradi. 24/7 ishlaydi.</div>
+        </details>
+      </div>
+      <div class="faq-item">
+        <details>
+          <summary class="faq-summary">DTM uchun mosmi? <i class="fas fa-plus faq-icon"></i></summary>
+          <div class="faq-answer">Ha, platforma aynan DTM talablariga mos tarzda ishlab chiqilgan. 3 ta asosiy fan (Matematika, Tarix, Ona tili), 189 ballik tizim va DTM uslubidagi savollar.</div>
+        </details>
+      </div>
+      <div class="faq-item">
+        <details>
+          <summary class="faq-summary">Platformadan foydalanish bepulmi? <i class="fas fa-plus faq-icon"></i></summary>
+          <div class="faq-answer">Asosiy imkoniyatlar — diagnostik test, AI mentor, video darslar, quizlar va shaxsiy reja — to'liq bepul. Ro'yxatdan o'tish uchun kredit karta shart emas.</div>
+        </details>
+      </div>
+      {% if faqs %}
+      {% for faq in faqs %}
+      <div class="faq-item">
+        <details>
+          <summary class="faq-summary">{{ faq.question }} <i class="fas fa-plus faq-icon"></i></summary>
+          <div class="faq-answer">{{ faq.answer }}</div>
+        </details>
+      </div>
+      {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     FINAL CTA
+════════════════════════════════════════════════════════════════════ -->
+<section class="cta-s">
+  <div class="container text-center">
+    <h2 class="cta-h2" data-aos="fade-up">
+      DTM tayyorgarligini<br>bugundan boshlang
+    </h2>
+    <p class="cta-sub" data-aos="fade-up" data-aos-delay="60">
+      2 daqiqalik test orqali o'z bilim darajangizni aniqlang.<br>
+      Bepul. Kredit karta shart emas.
+    </p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap" data-aos="fade-up" data-aos-delay="120">
+      <a href="{% url 'register' %}" class="cta-btn-primary">
+        <i class="fas fa-clipboard-list me-2"></i>Bepul Diagnostik Test
+      </a>
+      <a href="{% url 'register' %}" class="cta-btn-secondary">
+        Ro'yxatdan O'tish <i class="fas fa-arrow-right ms-2"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════════════════ -->
+<footer class="lp-footer2">
+  <div class="container">
+    <div class="row g-4 mb-2">
+      <div class="col-lg-4 mb-2">
+        <div class="lp-footer2-brand">
+          <div class="lp-footer2-brand-icon">🎓</div>
+          Maqsad Academy
+        </div>
+        <div class="lp-footer2-tagline">AI yordamida DTMga tayyorlaning va maqsadingizga erishing.</div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2 offset-lg-2">
+        <div class="lp-footer2-col">
+          <h6>Platform</h6>
+          <a href="{% url 'register' %}">Ro'yxatdan o'tish</a>
+          <a href="{% url 'login' %}">Kirish</a>
+          <a href="{% url 'diagnostic_test' %}">Diagnostik Test</a>
+          <a href="{% url 'course_list' %}">Kurslar</a>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="lp-footer2-col">
+          <h6>Yordam</h6>
+          <a href="{% url 'faq' %}">FAQ</a>
+          <a href="{% url 'contact' %}">Aloqa</a>
+          <a href="{% url 'mentor' %}">AI Mentor</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <div class="lp-footer2-col">
+          <h6>Aloqa</h6>
+          <a href="#">info@maqsad.uz</a>
+          <a href="#">+998 71 123-45-67</a>
+          <a href="#">Toshkent, O'zbekiston</a>
+        </div>
+      </div>
+    </div>
+    <hr class="lp-footer2-divider">
+    <div class="lp-footer2-bottom">
+      <span>© 2024 Maqsad Academy. Barcha huquqlar himoyalangan.</span>
+      <div class="lp-footer2-social">
+        <a href="#" title="Telegram"><i class="fab fa-telegram-plane"></i></a>
+        <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" title="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="mailto:info@maqsad.uz" title="Email"><i class="fas fa-envelope"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</div><!-- .lp -->
+
+{% block extra_js %}
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>AOS.init({ duration: 650, once: true, offset: 60 });</script>
+{% endblock %}
+
+{% endblock %}

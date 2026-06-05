@@ -1,0 +1,170 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Profil{% endblock %}
+{% block nav_profile %}active{% endblock %}
+{% block mob_profile %}active{% endblock %}
+{% block page_title %}Profil{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+
+    <!-- Profile hero -->
+    <div class="profile-hero-card mb-4">
+      <div style="position:relative;z-index:1;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+        <div class="profile-avatar-lg">{{ profile.get_initials }}</div>
+        <div style="flex:1">
+          <h2 class="fw-800 text-white mb-1" style="font-size:1.4rem">{{ profile.get_display_name }}</h2>
+          <div style="color:rgba(255,255,255,.6);font-size:.82rem;margin-bottom:10px">
+            @{{ request.user.username }}
+            {% if request.user.email %} • {{ request.user.email }}{% endif %}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span style="background:rgba(255,255,255,.18);color:#fff;padding:4px 12px;border-radius:99px;font-size:.75rem;font-weight:600">
+              <i class="fas fa-layer-group me-1" style="opacity:.7"></i>{{ profile.get_level_display_uz }}
+            </span>
+            {% if profile.grade %}
+            <span style="background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);padding:4px 12px;border-radius:99px;font-size:.75rem;font-weight:600">
+              {{ profile.get_grade_display }}
+            </span>
+            {% endif %}
+            {% if profile.current_streak > 0 %}
+            <span style="background:rgba(251,191,36,.2);color:#FCD34D;padding:4px 12px;border-radius:99px;font-size:.75rem;font-weight:600">
+              <i class="fas fa-fire me-1"></i>{{ profile.current_streak }} kun seriya
+            </span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit form -->
+    <div class="card">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <h5 class="fw-700 mb-0">Profil ma'lumotlari</h5>
+          <span class="badge badge-indigo rounded-pill text-xs">Tahrirlash</span>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-success d-flex align-items-center gap-2 mb-4">
+          <i class="fas fa-check-circle"></i>
+          <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">To'liq ism</label>
+              {{ form.full_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Telefon</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Sinf</label>
+              {{ form.grade }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Maqsad ball <span class="text-muted fw-400">(189 dan)</span></label>
+              {{ form.target_score }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Maqsad universitet</label>
+              {{ form.target_university }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Qisqa ma'lumot</label>
+              {{ form.bio }}
+            </div>
+          </div>
+          <div class="mt-4 pt-3" style="border-top:1px solid var(--border)">
+            <button type="submit" class="btn btn-primary btn-pill px-5">
+              <i class="fas fa-save me-1"></i> Saqlash
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right sidebar -->
+  <div class="col-lg-4">
+
+    <!-- Stats card -->
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-700 mb-4">Statistika</h6>
+        {% with s=request.user.profile %}
+
+        <!-- Streak -->
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(245,158,11,.06);border-radius:var(--radius);border:1px solid rgba(245,158,11,.12);margin-bottom:10px">
+          <div style="width:36px;height:36px;background:rgba(245,158,11,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <i class="fas fa-fire" style="color:var(--warning)"></i>
+          </div>
+          <div>
+            <div class="fw-800" style="font-size:1.2rem;line-height:1;color:var(--warning)">{{ s.current_streak }}</div>
+            <div class="text-xs text-muted">Kun seriyasi</div>
+          </div>
+          {% if s.longest_streak > s.current_streak %}
+          <div class="ms-auto text-end">
+            <div class="fw-600 text-sm">{{ s.longest_streak }}</div>
+            <div class="text-xs text-muted">Rekord</div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Stats list -->
+        <div class="d-flex flex-column">
+          <div class="d-flex justify-content-between py-2 text-sm" style="border-bottom:1px solid var(--border)">
+            <span class="text-muted">O'quv vaqti</span>
+            <span class="fw-600">{{ s.total_study_time }} daqiqa</span>
+          </div>
+          <div class="d-flex justify-content-between py-2 text-sm" style="border-bottom:1px solid var(--border)">
+            <span class="text-muted">Daraja</span>
+            <span class="fw-600">{{ s.get_level_display_uz }}</span>
+          </div>
+          {% if s.target_score %}
+          <div class="d-flex justify-content-between py-2 text-sm">
+            <span class="text-muted">Maqsad ball</span>
+            <span class="fw-700" style="color:var(--primary)">{{ s.target_score }} / 189</span>
+          </div>
+          {% endif %}
+        </div>
+        {% endwith %}
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-700 mb-3">Tezkor harakatlar</h6>
+        <div class="d-flex flex-column gap-2">
+          <a href="{% url 'diagnostic_test' %}" class="btn btn-secondary btn-pill w-100" style="font-size:.82rem;justify-content:flex-start">
+            <i class="fas fa-clipboard-list me-2" style="width:16px"></i> Diagnostik Test
+          </a>
+          <a href="{% url 'achievements' %}" class="btn btn-secondary btn-pill w-100" style="font-size:.82rem;justify-content:flex-start">
+            <i class="fas fa-trophy me-2" style="width:16px"></i> Yutuqlar
+          </a>
+          <a href="{% url 'leaderboard' %}" class="btn btn-secondary btn-pill w-100" style="font-size:.82rem;justify-content:flex-start">
+            <i class="fas fa-ranking-star me-2" style="width:16px"></i> Reyting
+          </a>
+          <a href="{% url 'settings' %}" class="btn btn-secondary btn-pill w-100" style="font-size:.82rem;justify-content:flex-start">
+            <i class="fas fa-cog me-2" style="width:16px"></i> Sozlamalar
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logout -->
+    <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-pill w-100" style="font-size:.85rem">
+      <i class="fas fa-sign-out-alt me-1"></i> Hisobdan chiqish
+    </a>
+
+  </div>
+</div>
+{% endblock %}

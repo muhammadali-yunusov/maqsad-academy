@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}AI Mentor — Maqsad Academy{% endblock %}
+{% block nav_mentor %}active{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block extra_css %}
+<style>
+  body { overflow: hidden; }
+  .main-content { height: calc(100vh - 56px); overflow: hidden; }
+  @media (max-width:991.98px) {
+    .main-content { height: calc(100vh - 56px - 65px); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-3 h-100" style="max-width:800px">
+  <div class="chat-wrapper">
+
+    <!-- Chat Header -->
+    <div class="chat-header">
+      <div class="mentor-avatar">🤖</div>
+      <div class="flex-grow-1">
+        <div class="fw-700">Maqsad AI Mentor</div>
+        <div class="d-flex align-items-center gap-2">
+          <div class="online-dot"></div>
+          <small class="opacity-75">Doim tayyor</small>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'reset_session' %}?next=mentor" class="btn btn-sm btn-light bg-opacity-20 border-0 text-white rounded-pill"
+           onclick="return confirm('Chat tarixini tozalash?')" title="Tozalash">
+          <i class="fas fa-trash-alt"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Quick Questions -->
+    <div class="quick-questions" id="quickQuestions">
+      <button class="quick-btn" onclick="sendQuick('Kasrlarni tushuntirib bering')">Kasrlar</button>
+      <button class="quick-btn" onclick="sendQuick('Kvadrat tenglama nima?')">Kvadrat tengl.</button>
+      <button class="quick-btn" onclick="sendQuick('Temuriylar davri haqida ayting')">Temuriylar</button>
+      <button class="quick-btn" onclick="sendQuick('Jadidchilik harakati nima?')">Jadidchilik</button>
+      <button class="quick-btn" onclick="sendQuick(\"So'z turkumlari haqida aytib bering\")">So'z turkumlari</button>
+      <button class="quick-btn" onclick="sendQuick('DTMga qanday tayyorlanish kerak?')">DTM tayyorgarlik</button>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-messages" id="chatMessages">
+
+      <!-- Welcome message -->
+      {% if not chat_history %}
+      <div class="msg-row">
+        <div class="msg-avatar">🤖</div>
+        <div class="msg-bubble mentor">
+          <strong>Assalomu alaykum!</strong> 👋<br>
+          Men Maqsad Academy AI Mentoriman.<br><br>
+          Matematika, Tarix yoki Ona tili bo'yicha savollaringizga javob berishga tayyorman.
+          Yuqoridagi tugmachalardan birini bosing yoki o'z savolingizni yozing!
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Chat history -->
+      {% for msg in chat_history %}
+      <div class="msg-row {% if msg.role == 'user' %}user{% endif %}">
+        {% if msg.role == 'mentor' %}
+        <div class="msg-avatar">🤖</div>
+        {% endif %}
+        <div class="msg-bubble {{ msg.role }}">{{ msg.message }}</div>
+      </div>
+      {% endfor %}
+
+    </div>
+
+    <!-- Input -->
+    <div class="chat-input-wrap">
+      <form id="mentorForm">
+        {% csrf_token %}
+        <div class="chat-input-box">
+          <input type="text" id="chatInput" name="message"
+                 placeholder="Savolingizni yozing..." autocomplete="off"
+                 maxlength="500">
+          <button type="submit" id="sendBtn" class="btn btn-primary rounded-pill px-4">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

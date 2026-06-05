@@ -1,0 +1,77 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Bildirishnomalar{% endblock %}
+{% block nav_notif %}active{% endblock %}
+{% block page_title %}Bildirishnomalar{% endblock %}
+
+{% block content %}
+<div style="max-width:680px">
+
+  <!-- Header -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h5 class="fw-700 mb-0">Bildirishnomalar</h5>
+      {% if notifications %}
+      <p class="text-muted text-xs mt-1 mb-0">{{ notifications|length }} ta yangi bildirishnoma</p>
+      {% endif %}
+    </div>
+    {% if notifications %}
+    <span class="badge badge-indigo rounded-pill text-xs">{{ notifications|length }} yangi</span>
+    {% endif %}
+  </div>
+
+  {% if notifications %}
+  <div class="d-flex flex-column gap-2">
+    {% for n in notifications %}
+    <div class="card {% if not n.is_read %}notif-unread{% endif %}">
+      <div class="card-body p-3 d-flex gap-3 align-items-start">
+        <!-- Icon -->
+        <div class="notif-icon-wrap" style="background:{% if n.type == 'achievement' %}rgba(245,158,11,.1){% elif n.type == 'quiz' %}rgba(79,70,229,.1){% elif n.type == 'lesson' %}rgba(16,185,129,.1){% else %}rgba(59,130,246,.1){% endif %}">
+          {% if n.type == 'achievement' %}
+            <i class="fas fa-trophy" style="color:var(--warning)"></i>
+          {% elif n.type == 'quiz' %}
+            <i class="fas fa-check-circle" style="color:var(--primary)"></i>
+          {% elif n.type == 'lesson' %}
+            <i class="fas fa-book-open" style="color:var(--success)"></i>
+          {% else %}
+            <i class="fas fa-bell" style="color:var(--info)"></i>
+          {% endif %}
+        </div>
+        <!-- Content -->
+        <div style="flex:1;min-width:0">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="fw-700 text-sm">{{ n.title }}</span>
+            {% if not n.is_read %}
+            <span class="notif-dot-badge"></span>
+            {% endif %}
+          </div>
+          <p class="text-muted text-xs mb-1" style="line-height:1.5">{{ n.message }}</p>
+          <div class="text-xs text-muted">
+            <i class="fas fa-clock me-1"></i>{{ n.created_at|timesince }} avval
+          </div>
+        </div>
+        <!-- URL link -->
+        {% if n.url %}
+        <a href="{{ n.url }}" class="btn btn-secondary btn-sm btn-pill" style="flex-shrink:0;font-size:.75rem">
+          Ko'rish <i class="fas fa-arrow-right ms-1" style="font-size:.65rem"></i>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state" style="padding:80px 20px">
+    <div style="width:64px;height:64px;background:var(--slate-100);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+      <i class="fas fa-bell" style="font-size:1.5rem;color:var(--slate-400)"></i>
+    </div>
+    <h3>Bildirishnomalar yo'q</h3>
+    <p>Hozircha yangi bildirishnomalar yo'q</p>
+    <a href="{% url 'dashboard' %}" class="btn btn-primary btn-pill mt-3">
+      <i class="fas fa-th-large me-1"></i> Dashboardga qaytish
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

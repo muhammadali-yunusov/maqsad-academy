@@ -1,0 +1,103 @@
+{% extends 'dashboard_base.html' %}
+{% load extra_filters %}
+{% block title %}Quiz Natijasi — {{ quiz.title }}{% endblock %}
+{% block page_title %}Quiz Natijasi{% endblock %}
+
+{% block content %}
+<div style="max-width:700px;margin:0 auto">
+
+  <!-- Score card -->
+  <div class="qr-score-card mb-5">
+    <div class="qr-score-left">
+      <div class="qr-circle {% if percent == 100 %}qr-circle-perfect{% elif passed %}qr-circle-pass{% else %}qr-circle-fail{% endif %}">
+        <div class="qr-circle-num">{{ score }}</div>
+        <div class="qr-circle-den">/ {{ total }}</div>
+      </div>
+    </div>
+    <div class="qr-score-right">
+      <div class="qr-verdict {% if percent == 100 %}text-success{% elif passed %}text-primary{% else %}text-danger{% endif %}">
+        {% if percent == 100 %}Mukammal! 🌟{% elif passed %}O'tdi! 🎉{% else %}Qayta urinib ko'ring 💪{% endif %}
+      </div>
+      <div class="qr-pct">{{ percent }}%</div>
+      <div class="qr-pills">
+        <span class="qr-pill qr-pill-green">✓ {{ score }} to'g'ri</span>
+        <span class="qr-pill qr-pill-red">✗ {{ total|subtract:score }} xato</span>
+        {% if passed %}<span class="qr-pill qr-pill-blue">O'tish: {{ quiz.pass_score }}%</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Answers -->
+  <h5 class="fw-700 mb-3">Savollar va javoblar</h5>
+
+  {% for ans in answers %}
+  <div class="qr-question mb-4">
+
+    <!-- Question header -->
+    <div class="qr-q-header {% if ans.is_correct %}qr-q-correct{% else %}qr-q-wrong{% endif %}">
+      <div class="qr-q-icon">
+        {% if ans.is_correct %}
+          <i class="fas fa-check"></i>
+        {% else %}
+          <i class="fas fa-times"></i>
+        {% endif %}
+      </div>
+      <div class="qr-q-num">{{ forloop.counter }}-savol</div>
+      <div class="qr-q-status">{% if ans.is_correct %}To'g'ri{% else %}Xato{% endif %}</div>
+    </div>
+
+    <!-- Question text -->
+    <div class="qr-q-text">{{ ans.text }}</div>
+
+    <!-- All choices with colors -->
+    <div class="qr-choices">
+      {% for c in ans.choices %}
+      <div class="qr-choice
+        {% if c.state == 'correct' %}qr-choice-correct
+        {% elif c.state == 'wrong' %}qr-choice-wrong
+        {% else %}qr-choice-neutral{% endif %}">
+
+        <div class="qr-choice-icon">
+          {% if c.state == 'correct' %}<i class="fas fa-check"></i>
+          {% elif c.state == 'wrong' %}<i class="fas fa-times"></i>
+          {% else %}<i class="far fa-circle"></i>{% endif %}
+        </div>
+
+        <span class="qr-choice-text">{{ c.text }}</span>
+
+        {% if c.state == 'correct' %}
+          <span class="qr-choice-label">To'g'ri javob</span>
+        {% elif c.state == 'wrong' %}
+          <span class="qr-choice-label">Sizning javob</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Explanation -->
+    {% if ans.explanation %}
+    <div class="qr-explanation">
+      <i class="fas fa-lightbulb me-2" style="color:var(--warning)"></i>
+      <span>{{ ans.explanation }}</span>
+    </div>
+    {% endif %}
+
+  </div>
+  {% endfor %}
+
+  <!-- Actions -->
+  <div class="d-flex gap-3 flex-wrap mt-4 pb-4">
+    <a href="{% url 'course_list' %}" class="btn btn-primary btn-pill">
+      <i class="fas fa-book-open me-1"></i> Darslarga qaytish
+    </a>
+    <a href="{% url 'quiz' quiz.id %}" class="btn btn-secondary btn-pill">
+      <i class="fas fa-redo me-1"></i> Qayta ishlash
+    </a>
+    {% if quiz.lesson %}
+    <a href="{% url 'lesson_detail' quiz.lesson.id %}" class="btn btn-outline-primary btn-pill">
+      <i class="fas fa-play me-1"></i> Darsni ko'rish
+    </a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

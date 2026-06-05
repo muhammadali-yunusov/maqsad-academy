@@ -1,0 +1,94 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Kurslar{% endblock %}
+{% block nav_courses %}active{% endblock %}
+{% block mob_courses %}active{% endblock %}
+{% block page_title %}Kurslar{% endblock %}
+
+{% block content %}
+
+<!-- Header row -->
+<div class="d-flex align-items-center justify-content-between mb-4 gap-3">
+  <div>
+    <h5 class="fw-700 mb-0">Barcha Kurslar</h5>
+    <p class="text-muted text-xs mt-1 mb-0">Diagnostik natijangizga asosan tavsiya etilgan kurslar</p>
+  </div>
+  <span class="badge badge-indigo rounded-pill text-xs" style="flex-shrink:0">{{ courses_data|length }} kurs</span>
+</div>
+
+<!-- Filter pills -->
+<div class="filter-pills mb-4">
+  <a href="{% url 'course_list' %}" class="filter-pill {% if not subject_filter %}active{% endif %}">
+    Hammasi
+  </a>
+  {% for subject in subjects %}
+  <a href="{% url 'course_list' %}?subject={{ subject.slug }}"
+     class="filter-pill {% if subject_filter == subject.slug %}active{% endif %}">
+    {{ subject.icon }} {{ subject.name }}
+  </a>
+  {% endfor %}
+</div>
+
+{% if courses_data %}
+<div class="row g-4">
+  {% for item in courses_data %}
+  <div class="col-6 col-md-4">
+    <div class="course-card">
+      <div class="course-thumb"
+           style="background:linear-gradient(135deg,{% if item.course.subject.color == 'indigo' %}#4F46E5,#6366F1{% elif item.course.subject.color == 'orange' %}#F59E0B,#EF4444{% else %}#10B981,#059669{% endif %})">
+        <span>{{ item.course.thumbnail_emoji }}</span>
+        <div class="course-thumb-overlay">
+          <span class="badge rounded-pill text-xs" style="background:rgba(0,0,0,.35);color:#fff;padding:3px 10px">
+            {{ item.course.get_difficulty_display }}
+          </span>
+          {% if item.completion == 100 %}
+          <span class="badge rounded-pill text-xs" style="background:rgba(16,185,129,.8);color:#fff;padding:3px 10px;margin-left:4px">
+            <i class="fas fa-check me-1"></i>Yakunlandi
+          </span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="course-body">
+        <div class="course-subject-tag" style="background:rgba(79,70,229,.08);color:var(--primary)">
+          {{ item.course.subject.icon }} {{ item.course.subject.name }}
+        </div>
+        <div class="course-title">{{ item.course.title }}</div>
+        <div class="course-meta">
+          <span><i class="fas fa-book-open me-1"></i>{{ item.total_lessons }} dars</span>
+          <span><i class="fas fa-clock me-1"></i>{{ item.course.estimated_hours }}h</span>
+        </div>
+        {% if item.completion > 0 %}
+        <div class="course-progress-wrap mb-3">
+          <div class="course-progress-label">
+            <span>Progress</span>
+            <span class="fw-700" style="color:{% if item.completion == 100 %}var(--success){% else %}var(--primary){% endif %}">{{ item.completion }}%</span>
+          </div>
+          <div class="progress progress-sm">
+            <div class="progress-bar" style="background:{% if item.completion == 100 %}var(--success){% else %}var(--primary){% endif %};width:{{ item.completion }}%"></div>
+          </div>
+        </div>
+        {% else %}
+        <div style="height:12px;margin-bottom:12px"></div>
+        {% endif %}
+        <a href="{% url 'course_detail' item.course.slug %}" class="btn btn-primary w-100 btn-pill" style="font-size:.82rem">
+          {% if item.completion == 100 %}
+            <i class="fas fa-redo me-1"></i> Qayta ko'rish
+          {% elif item.completion > 0 %}
+            <i class="fas fa-play me-1"></i> Davom ettirish
+          {% else %}
+            <i class="fas fa-book-open me-1"></i> Boshlash
+          {% endif %}
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <span class="empty-state-icon">📚</span>
+  <h3>Kurs topilmadi</h3>
+  <p>Boshqa fan tanlang yoki barcha kurslarni ko'ring</p>
+  <a href="{% url 'course_list' %}" class="btn btn-primary btn-pill mt-3">Barcha kurslar</a>
+</div>
+{% endif %}
+{% endblock %}
